@@ -1159,6 +1159,18 @@ model Customer {
 
   invoices Invoice[]
 
+  // Soft delete ("Supprimer" in the catalog/client lists). Never a hard
+  // DELETE: invoices keep reading this row after the artisan removes it from
+  // their lists — Customer.isProfessional drives the L441-9 mentions every
+  // time an already-issued facture's PDF is re-rendered, and
+  // Product/Service margin config feeds Margin Analytics for past invoices
+  // (see ReportsService). A non-null deletedAt hides the row from every
+  // list/search/picker/plan-limit count and 404s its own CRUD endpoints,
+  // while invoice references to it keep resolving. Discount has no such
+  // live read today (its lines are fully snapshotted) but follows the same
+  // rule so all four entities behave identically.
+  deletedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1240,6 +1252,9 @@ model Product {
   // see CatalogFolder above.
   folders CatalogFolder[]
 
+  // Soft delete — see Customer.deletedAt.
+  deletedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1304,6 +1319,9 @@ model Service {
   // see CatalogFolder above.
   folders CatalogFolder[]
 
+  // Soft delete — see Customer.deletedAt.
+  deletedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1335,6 +1353,9 @@ model Discount {
   // Phase 1.1-2: zero, one, or several dossiers this discount belongs to —
   // see CatalogFolder above.
   folders CatalogFolder[]
+
+  // Soft delete — see Customer.deletedAt.
+  deletedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

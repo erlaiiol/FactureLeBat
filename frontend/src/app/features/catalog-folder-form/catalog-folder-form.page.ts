@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,6 +16,7 @@ import { planFeatureLockedMessage } from '../../shared/utils/plan-error.util';
   templateUrl: './catalog-folder-form.page.html',
 })
 export class CatalogFolderFormPage {
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly catalogFolderService = inject(CatalogFolderService);
   private readonly toastService = inject(ToastService);
   private readonly fb = inject(FormBuilder);
@@ -107,11 +109,19 @@ export class CatalogFolderFormPage {
   // Deleting a folder just drops its join rows on the Product/Service/
   // Discount side — those items simply fall back to the unassigned list,
   // never deleted or otherwise touched (see docs/roadmap.md Phase 1.1-2).
-  protected delete(): void {
+  protected async delete(): Promise<void> {
     if (!this.folderId || this.deleting()) {
       return;
     }
-    if (!window.confirm(`Supprimer le dossier « ${this.form.controls.name.value} » ?`)) {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Supprimer ce dossier ?',
+      message: `Le dossier « ${this.form.controls.name.value} » sera supprimé.`,
+      details: [
+        'Les produits, prestations et remises qu’il contient ne sont pas supprimés : ils redeviennent simplement « sans dossier ».',
+        'Cette action ne peut pas être annulée.',
+      ],
+    });
+    if (!confirmed) {
       return;
     }
     this.deleting.set(true);

@@ -64,6 +64,22 @@ export class CustomerService {
       .pipe(tap((customer) => this.upsertInCache(customer)));
   }
 
+  // Soft delete on the backend (see Customer.deletedAt in schema.prisma):
+  // issued invoices and statistics keep referencing the entry, it just
+  // leaves every list and picker — including this shared cache.
+  delete(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.baseUrl}/${id}`)
+      .pipe(tap(() => this.removeFromCache(id)));
+  }
+
+  private removeFromCache(id: string): void {
+    const cached = this._all();
+    if (cached) {
+      this._all.set(cached.filter((entry) => entry.id !== id));
+    }
+  }
+
   private upsertInCache(customer: CustomerProfile): void {
     const cached = this._all();
     if (!cached) {

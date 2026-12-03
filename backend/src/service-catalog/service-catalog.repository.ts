@@ -46,6 +46,7 @@ export class ServiceCatalogRepository {
       ) AS score
       FROM "Service"
       WHERE "companyId" = ${companyId}
+        AND "deletedAt" IS NULL
         AND (
           similarity(lower(name), lower(${trimmed})) > ${ServiceCatalogRepository.FUZZY_SIMILARITY_THRESHOLD}
           OR similarity(lower(code), lower(${trimmed})) > ${ServiceCatalogRepository.FUZZY_SIMILARITY_THRESHOLD}
@@ -60,6 +61,7 @@ export class ServiceCatalogRepository {
     return this.prisma.service.findMany({
       where: {
         companyId,
+        deletedAt: null,
         ...(search
           ? {
               OR: [
@@ -79,7 +81,10 @@ export class ServiceCatalogRepository {
   // same query — a cross-tenant id must read as a plain 404, never leak
   // whether the row exists for someone else.
   findById(companyId: string, id: string): Promise<ServiceProfile | null> {
-    return this.prisma.service.findFirst({ where: { id, companyId }, include: FOLDERS_INCLUDE });
+    return this.prisma.service.findFirst({
+      where: { id, companyId, deletedAt: null },
+      include: FOLDERS_INCLUDE,
+    });
   }
 
   // Phase 1.6: same batch margin lookup as ProductRepository.findMarginConfigByIds,
@@ -148,7 +153,7 @@ export class ServiceCatalogRepository {
   ): Promise<ServiceProfile> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.service.updateMany({
-        where: { id, companyId },
+        where: { id, companyId, deletedAt: null },
         data: {
           name: data.name,
           description: data.description ?? null,
@@ -171,6 +176,37 @@ export class ServiceCatalogRepository {
         data: { folders: { set: folderIds.map((folderId) => ({ id: folderId })) } },
         include: FOLDERS_INCLUDE,
       });
+    });
+  }
+
+  // Unlike findById above, also resolves a soft-deleted row — for invoice
+  // writes only (InvoiceService.create's soft-reference check, PDF preview):
+  // converting/duplicating an older document that still points at a
+  // since-deleted entry must keep working, and the tenant check is the
+  // whole point of that lookup, not "is it still listed".
+  findByIdIncludingDeleted(companyId: string, id: string): Promise<ServiceProfile | null> {
+    return this.prisma.service.findFirst({ where: { id, companyId }, include: FOLDERS_INCLUDE });
+  }
+
+  // Soft delete — see the comment on Customer.deletedAt in schema.prisma for
+  // why this is never a hard DELETE. Folder memberships are dropped too so a
+  // dossier never keeps listing an entry the artisan removed.
+  async softDelete(companyId: string, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.service.updateMany({
+        where: { id, companyId, deletedAt: null },
+        data: {
+          deletedAt: new Date(),
+          // Frees this tenant's @@unique([companyId, code]) slot so the
+          // artisan can reuse the code on a new entry; past invoice lines
+          // keep their own snapshotted productCode either way.
+          code: null,
+        },
+      });
+      if (count === 0) {
+        throw new NoRowsAffectedError();
+      }
+      await tx.service.update({ where: { id }, data: { folders: { set: [] } } });
     });
   }
 }

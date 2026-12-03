@@ -104,12 +104,12 @@ export class InvoiceService {
     // company's customer) without ever overwriting the customer fields
     // below — those stay exactly what the artisan typed/edited on the
     // invoice, even if they diverged from the saved customer record.
-    // Unlike CustomerService.update()/ProductService.update(), this
-    // check-then-act pair is NOT a TOCTOU race: there is no DELETE
-    // /customers endpoint, so nothing can remove the row between this
-    // check and the insert below. Revisit this comment if that changes.
+    // A soft-deleted customer still passes (assertBelongsToCompany, not
+    // findById): converting/duplicating an older document that references
+    // one must keep working. Not a TOCTOU race either — DELETE /customers
+    // is a soft delete, the row the invoice points at never disappears.
     if (dto.customerId) {
-      await this.customerService.findById(companyId, dto.customerId);
+      await this.customerService.assertBelongsToCompany(companyId, dto.customerId);
     }
 
     // "Créer la facture à partir du devis" (editable flow, see
@@ -132,29 +132,28 @@ export class InvoiceService {
     // combine the two, so this can only run for entryMode GUIDED.
     const entryMode = dto.entryMode ?? InvoiceEntryMode.GUIDED;
     const lineDtos = entryMode === InvoiceEntryMode.GUIDED ? (dto.lines ?? []) : [];
-    // Same soft-reference existence check as serviceId/discountId below, for
-    // a line's productId — there is no DELETE /products endpoint either.
+    // Same soft-reference tenant check as customerId above (soft-deleted
+    // rows pass), for a line's productId.
     for (const line of lineDtos) {
       if (line.productId) {
-        await this.productService.findById(companyId, line.productId);
+        await this.productService.assertBelongsToCompany(companyId, line.productId);
       }
     }
 
     const serviceLineDtos = entryMode === InvoiceEntryMode.GUIDED ? (dto.serviceLines ?? []) : [];
-    // Same reasoning applies to Service — there is no DELETE /services
-    // endpoint either.
+    // Same reasoning applies to Service.
     for (const serviceLine of serviceLineDtos) {
       if (serviceLine.serviceId) {
-        await this.serviceCatalogService.findById(companyId, serviceLine.serviceId);
+        await this.serviceCatalogService.assertBelongsToCompany(companyId, serviceLine.serviceId);
       }
     }
 
     // Phase 32: same soft-reference existence check, for a discount line's
-    // discountId — there is no DELETE /discounts endpoint either.
+    // discountId.
     const discountLineDtos = entryMode === InvoiceEntryMode.GUIDED ? (dto.discountLines ?? []) : [];
     for (const discountLine of discountLineDtos) {
       if (discountLine.discountId) {
-        await this.discountService.findById(companyId, discountLine.discountId);
+        await this.discountService.assertBelongsToCompany(companyId, discountLine.discountId);
       }
     }
 
@@ -732,7 +731,9 @@ export class InvoiceService {
       // method's own "stale id can't corrupt anything" reasoning — a
       // customerId that no longer resolves just previews as "not
       // professional" rather than failing the whole preview.
-      dto.customerId ? this.customerService.findByIdOrNull(companyId, dto.customerId) : null,
+      dto.customerId
+        ? this.customerService.findByIdIncludingDeletedOrNull(companyId, dto.customerId)
+        : null,
     ]);
     return this.mapper.toPreviewPdfData(dto, company, logo, customer?.isProfessional ?? false);
   }

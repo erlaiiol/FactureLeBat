@@ -36,7 +36,7 @@
       <li class="flex items-center gap-2 rounded-xl border border-line bg-surface p-4 hover:bg-bg">
         <a
           [routerLink]="['/clients', customer.id]"
-          class="flex min-w-0 flex-1 items-center justify-between gap-4"
+          class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
         >
           <div class="min-w-0">
             <p class="flex items-center gap-1.5 font-semibold text-ink">
@@ -55,7 +55,7 @@
               <p class="truncate text-xs italic text-ink-soft">…{{ customer.matchSnippet }}…</p>
             }
           </div>
-          <div class="shrink-0 text-right text-xs text-ink-soft">
+          <div class="shrink-0 text-xs text-ink-soft sm:text-right">
             <p>
               Dernier devis&nbsp;:
               {{ customer.lastDevisDate ? (customer.lastDevisDate | date: 'dd/MM/yyyy') : '—' }}
@@ -73,6 +73,16 @@
           class="shrink-0 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink hover:bg-primary-subtle hover:text-primary-subtle-fg"
         >
           Documents
+        </button>
+        <button
+          type="button"
+          (click)="deleteCustomer(customer)"
+          [disabled]="deletingId() === customer.id"
+          [attr.aria-label]="'Supprimer ' + customer.name"
+          title="Supprimer"
+          class="shrink-0 rounded-lg border border-danger-subtle-border bg-danger-subtle p-2 text-danger hover:brightness-95 disabled:opacity-50"
+        >
+          <app-icon-trash [size]="16" />
         </button>
       </li>
     }
