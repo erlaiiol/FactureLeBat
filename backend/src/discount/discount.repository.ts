@@ -20,6 +20,7 @@ export class DiscountRepository {
     return this.prisma.discount.findMany({
       where: {
         companyId,
+        deletedAt: null,
         ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
       },
       orderBy: { name: 'asc' },
@@ -32,7 +33,10 @@ export class DiscountRepository {
   // same query — a cross-tenant id must read as a plain 404, never leak
   // whether the row exists for someone else.
   findById(companyId: string, id: string): Promise<DiscountProfile | null> {
-    return this.prisma.discount.findFirst({ where: { id, companyId }, include: FOLDERS_INCLUDE });
+    return this.prisma.discount.findFirst({
+      where: { id, companyId, deletedAt: null },
+      include: FOLDERS_INCLUDE,
+    });
   }
 
   // folderIds is already filtered to this company's own folders (see
@@ -73,7 +77,7 @@ export class DiscountRepository {
   ): Promise<DiscountProfile> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.discount.updateMany({
-        where: { id, companyId },
+        where: { id, companyId, deletedAt: null },
         data: {
           name: data.name,
           discountType: data.discountType,
@@ -89,6 +93,33 @@ export class DiscountRepository {
         data: { folders: { set: folderIds.map((folderId) => ({ id: folderId })) } },
         include: FOLDERS_INCLUDE,
       });
+    });
+  }
+
+  // Unlike findById above, also resolves a soft-deleted row — for invoice
+  // writes only (InvoiceService.create's soft-reference check, PDF preview):
+  // converting/duplicating an older document that still points at a
+  // since-deleted entry must keep working, and the tenant check is the
+  // whole point of that lookup, not "is it still listed".
+  findByIdIncludingDeleted(companyId: string, id: string): Promise<DiscountProfile | null> {
+    return this.prisma.discount.findFirst({ where: { id, companyId }, include: FOLDERS_INCLUDE });
+  }
+
+  // Soft delete — see the comment on Customer.deletedAt in schema.prisma for
+  // why this is never a hard DELETE. Folder memberships are dropped too so a
+  // dossier never keeps listing an entry the artisan removed.
+  async softDelete(companyId: string, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.discount.updateMany({
+        where: { id, companyId, deletedAt: null },
+        data: {
+          deletedAt: new Date(),
+        },
+      });
+      if (count === 0) {
+        throw new NoRowsAffectedError();
+      }
+      await tx.discount.update({ where: { id }, data: { folders: { set: [] } } });
     });
   }
 }

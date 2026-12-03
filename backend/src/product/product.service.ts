@@ -96,4 +96,28 @@ export class ProductService {
     }
     return error;
   }
+
+  // InvoiceService.create's soft-reference tenant check: unlike findById,
+  // a soft-deleted product still passes, so converting or duplicating
+  // an older document that references it keeps working.
+  async assertBelongsToCompany(companyId: string, id: string): Promise<void> {
+    const row = await this.productRepository.findByIdIncludingDeleted(companyId, id);
+    if (!row) {
+      throw new NotFoundException(`Product ${id} not found`);
+    }
+  }
+
+  // Soft delete only — see Customer.deletedAt in schema.prisma. Issued
+  // invoices, statistics and margin analytics are untouched; the entry just
+  // disappears from lists, searches, pickers and plan-limit counts.
+  async delete(companyId: string, id: string): Promise<void> {
+    try {
+      await this.productRepository.softDelete(companyId, id);
+    } catch (error) {
+      if (error instanceof NoRowsAffectedError) {
+        throw new NotFoundException(`Product ${id} not found`);
+      }
+      throw error;
+    }
+  }
 }

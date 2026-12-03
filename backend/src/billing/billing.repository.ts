@@ -160,14 +160,14 @@ export class BillingRepository {
   // counted together since PLAN_DEFINITIONS caps them as one combined number
   // (see plan-config.ts).
   countCustomers(companyId: string): Promise<number> {
-    return this.prisma.customer.count({ where: { companyId } });
+    return this.prisma.customer.count({ where: { companyId, deletedAt: null } });
   }
 
   async countCatalogItems(companyId: string): Promise<number> {
     const [productCount, serviceCount, discountCount] = await Promise.all([
-      this.prisma.product.count({ where: { companyId } }),
-      this.prisma.service.count({ where: { companyId } }),
-      this.prisma.discount.count({ where: { companyId } }),
+      this.prisma.product.count({ where: { companyId, deletedAt: null } }),
+      this.prisma.service.count({ where: { companyId, deletedAt: null } }),
+      this.prisma.discount.count({ where: { companyId, deletedAt: null } }),
     ]);
     return productCount + serviceCount + discountCount;
   }

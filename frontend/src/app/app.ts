@@ -39,6 +39,7 @@ import { EdgeSwipeNavigationService } from './core/services/edge-swipe-navigatio
 import { MobileAppBannerComponent } from './shared/components/mobile-app-banner.component';
 import { FooterComponent } from './shared/components/footer.component';
 import { PaywallModalComponent } from './shared/components/paywall-modal.component';
+import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
 import { ToastContainerComponent } from './shared/components/toast-container.component';
 import { TrialOfferModalComponent } from './shared/components/trial-offer-modal.component';
 import { TourAnchorDirective } from './shared/tour/tour-anchor.directive';
@@ -123,6 +124,7 @@ const ENTER_TO_DISMISS_INPUT_TYPES = new Set([
     EdgeSwipeIndicatorComponent,
     TrialOfferModalComponent,
     ToastContainerComponent,
+    ConfirmDialogComponent,
     TourAnchorDirective,
     FooterComponent,
     MobileAppBannerComponent,

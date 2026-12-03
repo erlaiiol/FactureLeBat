@@ -35,6 +35,7 @@ export class CustomerRepository {
     return this.prisma.customer.findMany({
       where: {
         companyId,
+        deletedAt: null,
         ...(search
           ? {
               OR: [
@@ -103,6 +104,7 @@ export class CustomerRepository {
       SELECT *, similarity(lower(name), lower(${trimmed})) AS score
       FROM "Customer"
       WHERE "companyId" = ${companyId}
+        AND "deletedAt" IS NULL
         AND similarity(lower(name), lower(${trimmed})) > ${CustomerRepository.FUZZY_SIMILARITY_THRESHOLD}
       ORDER BY score DESC
       LIMIT ${CustomerRepository.FUZZY_SEARCH_LIMIT}
@@ -114,7 +116,7 @@ export class CustomerRepository {
   // same query — a cross-tenant id must read as a plain 404, never leak
   // whether the row exists for someone else.
   findById(companyId: string, id: string): Promise<Customer | null> {
-    return this.prisma.customer.findFirst({ where: { id, companyId } });
+    return this.prisma.customer.findFirst({ where: { id, companyId, deletedAt: null } });
   }
 
   create(companyId: string, data: CreateCustomerDto): Promise<Customer> {
@@ -132,7 +134,7 @@ export class CustomerRepository {
   // this into a partial patch despite the "full replace" PATCH contract.
   async update(companyId: string, id: string, data: UpdateCustomerDto): Promise<Customer> {
     const { count } = await this.prisma.customer.updateMany({
-      where: { id, companyId },
+      where: { id, companyId, deletedAt: null },
       data: {
         name: data.name,
         companyName: data.companyName ?? null,
@@ -148,5 +150,29 @@ export class CustomerRepository {
       throw new NoRowsAffectedError();
     }
     return this.prisma.customer.findFirstOrThrow({ where: { id, companyId } });
+  }
+
+  // Unlike findById above, also resolves a soft-deleted row — for invoice
+  // writes only (InvoiceService.create's soft-reference check, PDF preview):
+  // converting/duplicating an older document that still points at a
+  // since-deleted entry must keep working, and the tenant check is the
+  // whole point of that lookup, not "is it still listed".
+  findByIdIncludingDeleted(companyId: string, id: string): Promise<Customer | null> {
+    return this.prisma.customer.findFirst({ where: { id, companyId } });
+  }
+
+  // Soft delete — see the comment on Customer.deletedAt in schema.prisma for
+  // why this is never a hard DELETE. Folder memberships are dropped too so a
+  // dossier never keeps listing an entry the artisan removed.
+  async softDelete(companyId: string, id: string): Promise<void> {
+    const { count } = await this.prisma.customer.updateMany({
+      where: { id, companyId, deletedAt: null },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+    if (count === 0) {
+      throw new NoRowsAffectedError();
+    }
   }
 }

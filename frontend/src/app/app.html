@@ -12,15 +12,24 @@
     <div #topBar>
       <nav #mobileNavRoot class="border-b border-line bg-surface px-4 py-3">
         <div class="flex items-center gap-2">
-          <a routerLink="/factures" class="mr-1 flex shrink-0 items-center" aria-label="FactureLe">
-            <img
-              src="/android-chrome-192x192.png"
-              alt=""
-              width="32"
-              height="32"
-              class="rounded-lg"
-            />
-          </a>
+          <!-- No logo in the native app: the user already launched it from
+               its own icon, and the row's width is better spent on the
+               "+" and the shortcut icons below. -->
+          @if (!platformService.isNativeApp()) {
+            <a
+              routerLink="/factures"
+              class="mr-1 flex shrink-0 items-center"
+              aria-label="FactureLe"
+            >
+              <img
+                src="/android-chrome-192x192.png"
+                alt=""
+                width="32"
+                height="32"
+                class="rounded-lg"
+              />
+            </a>
+          }
           @if (platformService.isNativeApp()) {
             <!-- Capacitor-only: "Nouveau document" and "Mes documents" are
                  this app's two core actions, so on a phone they stay on the
@@ -35,36 +44,50 @@
                  verified against the real compiled CSS down to that width.
                  lg:hidden since the full desktop nav two divs down already
                  covers this above that width. -->
+            <!-- Capacitor-only: the app's core destinations stay on the
+                 navbar row itself instead of one extra tap away behind the
+                 hamburger (which still lists all of them, with labels).
+                 "Nouveau document" is a large icon-only "+" — the row's
+                 primary action, sized like the hamburger on the other end
+                 (42px) so it reads as the main thumb target. Every other
+                 entry is icon-only: labels can't fit six of them side by
+                 side on a phone. Width budget at 320px (px-4 nav padding,
+                 42px hamburger + gap-2): 238px for this div = 42px "+" +
+                 6 × 28px icons + the 10px subscription dot + gaps — the
+                 icons widen to 32px from 360px up. lg:hidden since the
+                 full desktop nav below covers all of this above that
+                 width.
+
+                 "Statistiques" stays enabled on every tier — this same
+                 route's other tab (déclaration de TVA) is free, and the
+                 page shows its own lock/upsell for the gated tab (see
+                 StatsReportsPage.analyticsLocked). -->
             <div class="flex flex-1 items-center gap-0.5 lg:hidden">
               <a
                 routerLink="/factures/nouvelle"
-                class="flex shrink-0 items-center rounded-lg bg-primary px-2 py-2 text-primary-fg hover:bg-primary/90"
+                class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-primary text-primary-fg shadow-sm hover:bg-primary/90 active:scale-95"
                 aria-label="Nouveau document"
                 title="Nouveau document"
               >
                 <svg
                   viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
+                  width="26"
+                  height="26"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.5"
+                  stroke-width="3"
                   stroke-linecap="round"
                   aria-hidden="true"
                 >
                   <path d="M12 5v14M5 12h14" />
                 </svg>
               </a>
-              <!-- Icon-only, same reasoning as Statistiques/Mon
-                   entreprise/Mes produits below — labels don't fit five of
-                   these side by side on a phone width, and a file icon
-                   reads clearly enough on its own right next to "+". -->
               <a
                 routerLink="/factures"
                 appTourAnchor="nav-my-documents"
                 routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
                 [routerLinkActiveOptions]="{ exact: true }"
-                class="flex shrink-0 items-center rounded-lg px-2 py-2 text-ink hover:bg-secondary-subtle"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
                 aria-label="Mes documents"
                 title="Mes documents"
               >
@@ -83,42 +106,12 @@
                   <path d="M14 2v6h6" />
                 </svg>
               </a>
-              <!-- Icon-only — a labeled pill no longer fits this row at a
-                   phone width (measured against the real compiled CSS down
-                   to 320px), and a bar-chart icon reads clearly enough on
-                   its own next to the other, already-established icons.
-                   Always enabled, even on a tier without the paid
-                   "statistiques d'activité" feature — this same route's
-                   other tab (déclaration de TVA) stays free on every tier
-                   (see app.routes.ts), and the page itself already shows
-                   its own lock/upsell for the gated tab — see
-                   StatsReportsPage.analyticsLocked. -->
               <a
-                routerLink="/statistiques"
+                routerLink="/clients"
                 routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
-                class="flex shrink-0 items-center rounded-lg px-2 py-2 text-ink hover:bg-secondary-subtle"
-                aria-label="Statistiques"
-                title="Statistiques"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 20V10M12 20V4M20 20v-7" />
-                </svg>
-              </a>
-              <a
-                routerLink="/entreprise"
-                routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
-                class="flex shrink-0 items-center rounded-lg px-2 py-2 text-ink hover:bg-secondary-subtle"
-                aria-label="Mon entreprise"
-                title="Mon entreprise"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
+                aria-label="Mes clients"
+                title="Mes clients"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -131,15 +124,16 @@
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M4 11L12 4l8 7" />
-                  <path d="M6 9.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5" />
-                  <path d="M10 21v-6h4v6" />
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
               </a>
               <a
                 routerLink="/produits"
                 routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
-                class="flex shrink-0 items-center rounded-lg px-2 py-2 text-ink hover:bg-secondary-subtle"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
                 aria-label="Mes produits"
                 title="Mes produits"
               >
@@ -157,6 +151,73 @@
                   <path d="M21 8l-9-5-9 5 9 5 9-5z" />
                   <path d="M3 8v8l9 5 9-5V8" />
                   <path d="M12 13v8" />
+                </svg>
+              </a>
+              <a
+                routerLink="/prestations"
+                routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
+                aria-label="Mes prestations"
+                title="Mes prestations"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+                  />
+                </svg>
+              </a>
+              <a
+                routerLink="/statistiques"
+                routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
+                aria-label="Statistiques"
+                title="Statistiques"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20V10M12 20V4M20 20v-7" />
+                </svg>
+              </a>
+              <a
+                routerLink="/entreprise"
+                routerLinkActive="bg-info !text-info-fg hover:!bg-info/90"
+                class="flex shrink-0 items-center rounded-lg px-1.5 py-2 text-ink hover:bg-secondary-subtle min-[360px]:px-2"
+                aria-label="Mon entreprise"
+                title="Mon entreprise"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 11L12 4l8 7" />
+                  <path d="M6 9.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5" />
+                  <path d="M10 21v-6h4v6" />
                 </svg>
               </a>
               <a
@@ -690,4 +751,5 @@
   <app-edge-swipe-indicator />
   <app-trial-offer-modal />
 }
+<app-confirm-dialog />
 <app-toast-container />

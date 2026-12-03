@@ -1,0 +1,80 @@
+1
+00:00:00,000 --> 00:00:03,125
+« Bonjour, vous avez pu faire le devis ? »
+
+2
+00:00:03,125 --> 00:00:04,465
+Ah. Ce message-là.
+
+3
+00:00:04,465 --> 00:00:07,580
+Tu le lis, tu regardes ailleurs,
+
+4
+00:00:07,580 --> 00:00:12,100
+et tu te dis que tu vas répondre dès que t'auras cinq minutes.
+
+5
+00:00:12,100 --> 00:00:15,890
+Sauf que tes cinq minutes, entre les appels et le boulot à finir,
+
+6
+00:00:15,890 --> 00:00:19,126
+elles arrivent rarement toutes seules.
+
+7
+00:00:19,126 --> 00:00:21,655
+Et le devis reste dans un coin de ta tête.
+
+8
+00:00:21,655 --> 00:00:23,035
+Avec tout le reste.
+
+9
+00:00:23,035 --> 00:00:27,920
+J'ai développé FactureLe pour que tu puisses t'en occuper
+
+10
+00:00:27,920 --> 00:00:31,064
+sans te préparer toute une soirée de papiers.
+
+11
+00:00:31,064 --> 00:00:36,180
+Tu enregistres tes clients, tes prestations et leurs prix.
+
+12
+00:00:36,180 --> 00:00:39,742
+Quand tu prépares un devis, tu reprends ce qu'il te faut
+
+13
+00:00:39,742 --> 00:00:41,825
+et tu ajustes les quantités.
+
+14
+00:00:41,825 --> 00:00:43,220
+Regarde, là, je te montre un exemple
+
+15
+00:00:43,220 --> 00:00:45,855
+avec un client déjà enregistré.
+
+16
+00:00:45,855 --> 00:00:48,672
+Voilà. Le devis est prêt.
+
+17
+00:00:48,672 --> 00:00:51,203
+Tu peux enfin répondre autre chose
+
+18
+00:00:51,203 --> 00:00:53,361
+que « je reviens vers vous ».
+
+19
+00:00:53,361 --> 00:00:55,073
+Ça s'appelle FactureLe.
+
+20
+00:00:55,073 --> 00:01:00,060
+Tu peux l'essayer gratuitement sur FactureLe.net.
+

@@ -1,3 +1,6 @@
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
+import { IconTrashComponent } from '../../shared/components/icon-trash.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -18,6 +21,7 @@ import { SourcingPanelComponent } from '../invoice-create/components/sourcing-pa
   selector: 'app-product-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    IconTrashComponent,
     ReactiveFormsModule,
     RouterLink,
     BigButtonComponent,
@@ -31,6 +35,8 @@ import { SourcingPanelComponent } from '../invoice-create/components/sourcing-pa
   templateUrl: './product-list.page.html',
 })
 export class ProductListPage {
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly toast = inject(ToastService);
   private readonly productService = inject(ProductService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,6 +46,7 @@ export class ProductListPage {
   protected readonly loading = signal(true);
   protected readonly showSkeleton = delayedSkeleton(this.loading);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly deletingId = signal<string | null>(null);
 
   protected readonly search = this.fb.nonNullable.control('');
 
@@ -70,6 +77,38 @@ export class ProductListPage {
   protected viewDocuments(product: ProductProfile): void {
     void this.router.navigate(['/factures'], {
       queryParams: { productId: product.id, productName: product.name },
+    });
+  }
+
+  // Soft delete on the backend (see Customer.deletedAt in schema.prisma) —
+  // the confirmation spells out what is *not* affected, since "supprimer"
+  // next to invoices/statistics is exactly what an artisan worries about.
+  protected async deleteProduct(product: ProductProfile): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Supprimer ce produit ?',
+      message: `« ${product.name} » sera retiré de votre catalogue.`,
+      details: [
+        "Les devis et factures qui l'utilisent restent intacts, PDF compris.",
+        "Votre chiffre d'affaires, vos statistiques et vos marges passées ne changent pas.",
+        "Il ne vous sera plus proposé lors de la création d'un document.",
+        ...(product.code ? [`Sa référence « ${product.code} » redevient disponible.`] : []),
+        'Cette action ne peut pas être annulée.',
+      ],
+    });
+    if (!confirmed) {
+      return;
+    }
+    this.deletingId.set(product.id);
+    this.productService.delete(product.id).subscribe({
+      next: () => {
+        this.products.update((rows) => rows.filter((row) => row.id !== product.id));
+        this.deletingId.set(null);
+        this.toast.success('Produit supprimé');
+      },
+      error: () => {
+        this.deletingId.set(null);
+        this.toast.error('Impossible de supprimer ce produit. Veuillez réessayer.');
+      },
     });
   }
 }

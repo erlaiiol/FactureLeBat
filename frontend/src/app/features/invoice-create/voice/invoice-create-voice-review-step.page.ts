@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DocumentType } from '../../../core/models/invoice.model';
 import { NeedsReviewSuggestion } from '../../../core/models/voice-draft.model';
@@ -46,6 +47,7 @@ import { VoiceDraftReviewStore } from './voice-draft-review.store';
   templateUrl: './invoice-create-voice-review-step.page.html',
 })
 export class InvoiceCreateVoiceReviewStepPage {
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toastService = inject(ToastService);
   protected readonly draftStore = inject(InvoiceDraftStore);
   protected readonly voiceDraftReviewStore = inject(VoiceDraftReviewStore);
@@ -112,7 +114,15 @@ export class InvoiceCreateVoiceReviewStepPage {
     );
   }
 
-  protected removeLine(index: number): void {
+  protected async removeLine(index: number): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Retirer cette ligne ?',
+      message: `« ${this.draftStore.lines()[index]?.description || 'Ligne sans désignation'} » sera retirée de ce brouillon.`,
+      confirmLabel: 'Retirer',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.draftStore.setLines(this.draftStore.lines().filter((_, i) => i !== index));
     this.voiceDraftReviewStore.removeLine(index);
   }
@@ -134,7 +144,15 @@ export class InvoiceCreateVoiceReviewStepPage {
     );
   }
 
-  protected removeServiceLine(index: number): void {
+  protected async removeServiceLine(index: number): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Retirer cette prestation ?',
+      message: `« ${this.draftStore.serviceLines()[index]?.name || 'Prestation sans nom'} » sera retirée de ce brouillon.`,
+      confirmLabel: 'Retirer',
+    });
+    if (!confirmed) {
+      return;
+    }
     this.draftStore.setServiceLines(this.draftStore.serviceLines().filter((_, i) => i !== index));
     this.voiceDraftReviewStore.removeServiceLine(index);
   }

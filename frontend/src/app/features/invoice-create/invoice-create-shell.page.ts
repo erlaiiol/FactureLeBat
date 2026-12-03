@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
@@ -58,6 +59,7 @@ import { FIXED_VAT_RATE_OPTIONS } from './vat-rate-options';
   templateUrl: './invoice-create-shell.page.html',
 })
 export class InvoiceCreateShellPage {
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly invoiceService = inject(InvoiceService);
@@ -280,8 +282,17 @@ export class InvoiceCreateShellPage {
   // Lets the artisan bail out of a stuck/unwanted draft instead of being
   // stuck with whatever InvoiceDraftStore persisted to localStorage — a
   // confirm() guard since this discards unsaved input with no undo.
-  protected resetDraft(): void {
-    if (!window.confirm('Vider tous les champs de cette facture et repartir de zéro ?')) {
+  protected async resetDraft(): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Vider ce document ?',
+      message: 'Tous les champs saisis seront effacés et vous repartirez de zéro.',
+      details: [
+        'Vos clients, produits et prestations enregistrés ne sont pas touchés.',
+        'Cette action ne peut pas être annulée.',
+      ],
+      confirmLabel: 'Vider',
+    });
+    if (!confirmed) {
       return;
     }
     this.draftStore.reset();

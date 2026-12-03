@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface';
@@ -62,5 +62,11 @@ export class ProductController {
     @Body() dto: UpdateProductDto,
   ): Promise<ProductProfile> {
     return this.productService.update(user.companyId, id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  delete(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string): Promise<void> {
+    return this.productService.delete(user.companyId, id);
   }
 }

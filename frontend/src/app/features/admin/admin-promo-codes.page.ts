@@ -1,3 +1,4 @@
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -29,6 +30,7 @@ import { delayedSkeleton } from '../../shared/utils/delayed-skeleton';
   templateUrl: './admin-promo-codes.page.html',
 })
 export class AdminPromoCodesPage {
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly adminService = inject(AdminService);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -128,8 +130,13 @@ export class AdminPromoCodesPage {
       });
   }
 
-  protected remove(code: PromoCode): void {
-    if (!window.confirm(`Supprimer le code ${code.code} ?`)) {
+  protected async remove(code: PromoCode): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Supprimer ce code promo ?',
+      message: `Le code ${code.code} ne pourra plus être utilisé.`,
+      details: ['Les entreprises qui l’ont déjà utilisé gardent leur avantage.'],
+    });
+    if (!confirmed) {
       return;
     }
     this.adminService
