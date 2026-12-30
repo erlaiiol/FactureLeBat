@@ -56,6 +56,27 @@ const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' 
 const centsToEuros = (cents: number): string =>
   eur.format(cents / 100).replace(/[\u202F\u00A0]/g, ' ');
 
+// A4 width minus the 40pt left/right page margins.
+const CONTENT_WIDTH_PT = 515.28;
+// pdfmake's default table layout: 4pt padding on each side of a cell, 1pt lines.
+const CELL_PADDING_PT = 8;
+const TABLE_LINE_PT = 1;
+
+// pdfmake never makes a '*'/'auto' column narrower than its longest unbreakable
+// word: past that, the table silently runs off the page. A list typed without
+// spaces ("joint,tuyaux,silicone,…") counts as one such word, so words too long
+// to be ordinary French are allowed to break anywhere. All others still wrap whole.
+const LONG_WORD = /(\S{26,})/;
+const breakLongWords = (text: string): Content =>
+  LONG_WORD.test(text)
+    ? {
+        text: text
+          .split(LONG_WORD)
+          .filter(Boolean)
+          .map((part) => (LONG_WORD.test(part) ? { text: part, wordBreak: 'break-all' } : part)),
+      }
+    : text;
+
 pdfMake.addFonts(roboto as never);
 pdfMake.addFonts({
   ZillaSlab: { normal: ZILLA_SLAB_TTF, bold: ZILLA_SLAB_TTF },
@@ -427,7 +448,7 @@ export class PdfService {
     if (data.simplifiedDisplay === SimplifiedDisplayLevel.SIMPLIFIED) {
       const header = ['Description', 'Total'];
       const rows = data.lines.map((line: InvoicePdfLine) => [
-        line.description,
+        breakLongWords(line.description),
         centsToEuros(line.totalCents),
       ]);
       return {
@@ -441,7 +462,7 @@ export class PdfService {
 
     const header = ['Description', 'Unité', 'Quantité', 'Prix unitaire', 'Total'];
     const rows = data.lines.map((line: InvoicePdfLine) => [
-      line.description,
+      breakLongWords(line.description),
       line.unit,
       // Phase 8.5: billedQuantity is only ever set when packaging rounding
       // changed what's actually priced away from the raw site quantity —
@@ -466,6 +487,9 @@ export class PdfService {
   // column this method computes the display string for (the one number in
   // a manual row PdfService actually formats, everything else is rendered
   // exactly as typed — see InvoicePdfManualRow).
+  // Widths are explicit numbers, never '*': the artisan can add any number of
+  // columns holding any text, and only fixed-width columns make pdfmake split
+  // a word that doesn't fit instead of widening the table past the page.
   private buildManualTable(data: InvoicePdfData): Content {
     const table = data.manualTable!;
     const header = [...table.columns.map((column) => column.label), 'Total'];
@@ -474,10 +498,18 @@ export class PdfService {
       centsToEuros(row.totalCents),
     ]);
 
+    const columnCount = header.length;
+    const availableWidth =
+      CONTENT_WIDTH_PT - columnCount * CELL_PADDING_PT - (columnCount + 1) * TABLE_LINE_PT;
+    // ~5.7pt per character of a Roboto 10pt amount, so a total stays on one line.
+    const longestTotal = Math.max(...rows.map((row) => row[row.length - 1].length), 'Total'.length);
+    const totalWidth = Math.ceil(longestTotal * 5.7);
+    const columnWidth = (availableWidth - totalWidth) / table.columns.length;
+
     return {
       table: {
         headerRows: 1,
-        widths: [...table.columns.map(() => '*'), 'auto'],
+        widths: [...table.columns.map(() => columnWidth), totalWidth],
         body: [header, ...rows],
       },
     };
@@ -489,7 +521,7 @@ export class PdfService {
   private buildServiceLinesTable(data: InvoicePdfData): Content {
     const header = ['Prestations', 'Montant'];
     const rows = data.serviceLines.map((line: InvoicePdfServiceLine) => [
-      line.name,
+      breakLongWords(line.name),
       centsToEuros(line.amountCents),
     ]);
 
@@ -514,11 +546,11 @@ export class PdfService {
       0,
     );
 
-    const rows: [string, string][] = [];
+    const rows: [Content, string][] = [];
     if (discountTotalCents > 0) {
       rows.push(['Sous-total HT', centsToEuros(data.subtotalExclVatCents + discountTotalCents)]);
       for (const discount of data.discountLines) {
-        rows.push([discount.name, centsToEuros(-discount.amountCents)]);
+        rows.push([breakLongWords(discount.name), centsToEuros(-discount.amountCents)]);
       }
       rows.push(['Total HT', centsToEuros(data.subtotalExclVatCents)]);
     } else {
