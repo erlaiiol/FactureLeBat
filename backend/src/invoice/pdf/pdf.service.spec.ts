@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib';
 import { PdfService } from './pdf.service';
 import { InvoicePdfData } from './invoice-pdf-data.interface';
 
@@ -57,6 +58,28 @@ function samplePdfData(): InvoicePdfData {
     depositAmountCents: null,
     depositPaidAt: null,
   };
+}
+
+// Rightmost x (pt) of any line drawn in the PDF, i.e. table borders and the
+// header rule, read from the page content streams. A4 is 595.28pt wide with
+// 40pt margins, so nothing may be drawn past 555.28.
+const RIGHT_MARGIN_X = 555.28;
+function rightmostLineX(pdf: Buffer): number {
+  const xs: number[] = [];
+  let start = pdf.indexOf('stream\n');
+  while (start !== -1) {
+    const end = pdf.indexOf('endstream', start);
+    try {
+      const content = inflateSync(pdf.subarray(start + 7, end)).toString('latin1');
+      for (const match of content.matchAll(/(-?[\d.]+) -?[\d.]+ [ml]\n/g)) {
+        xs.push(Number(match[1]));
+      }
+    } catch {
+      // Not a deflated stream (e.g. an image): nothing drawn in it.
+    }
+    start = pdf.indexOf('stream\n', end + 9);
+  }
+  return Math.max(...xs);
 }
 
 describe('PdfService', () => {
@@ -255,5 +278,46 @@ describe('PdfService', () => {
 
     expect(buffer.length).toBeGreaterThan(0);
     expect(buffer.subarray(0, 4).toString('ascii')).toBe('%PDF');
+  });
+
+  // Real-world regression: a comma-separated list typed without spaces is one
+  // unbreakable word for pdfmake, which used to push the table off the page.
+  describe('keeps every table inside the page margins', () => {
+    const LONG_LIST = 'Petite fourniture (joint,plaque robifixe,pied de bac à ';
+    const LONG_WORD = 'douche,tuyaux,silicone,raccord,brasure…)';
+
+    it.each([
+      ['the reported devis', ['Désignation', 'Quantité', 'Prix unitaire'], LONG_LIST + LONG_WORD],
+      ['a very long word', ['Désignation', 'Quantité', 'Prix unitaire'], 'W'.repeat(200)],
+      [
+        'many columns',
+        ['Désignation', 'Quantité', 'Prix unitaire', 'Référence', 'Couleur', 'Finition', 'Pose'],
+        LONG_LIST + LONG_WORD,
+      ],
+    ])('manual table: %s', async (_name, labels, description) => {
+      const buffer = await new PdfService().generateInvoicePdf({
+        ...samplePdfData(),
+        entryMode: 'MANUAL',
+        lines: [],
+        manualTable: {
+          columns: labels.map((label) => ({ label })),
+          rows: [
+            { cells: [description, ...labels.slice(1).map(() => '1')], totalCents: 123456789 },
+          ],
+        },
+      });
+      expect(rightmostLineX(buffer)).toBeLessThanOrEqual(RIGHT_MARGIN_X + 1);
+    });
+
+    it.each(['NONE', 'SIMPLIFIED'] as const)('guided tables (%s)', async (simplifiedDisplay) => {
+      const data = samplePdfData();
+      const buffer = await new PdfService().generateInvoicePdf({
+        ...data,
+        simplifiedDisplay,
+        lines: [{ ...data.lines[0], description: LONG_WORD.repeat(4) }],
+        serviceLines: [{ name: LONG_WORD.repeat(4), amountCents: 10000 }],
+      });
+      expect(rightmostLineX(buffer)).toBeLessThanOrEqual(RIGHT_MARGIN_X + 1);
+    });
   });
 });
