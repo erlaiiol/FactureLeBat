@@ -4,23 +4,30 @@ This document records the visual identity decisions for FactureLe: palette, typo
 
 These decisions came out of a visual comparison of four candidate directions ("Au carré", "Bleu de travail", "Chantier net", "Atelier sobre"). "Chantier calibré" below is a deliberate hybrid of two of them, not one of the four as originally proposed.
 
-## Primary identity: "Chantier calibré"
+## Primary identity: "Terre douce"
 
-Used everywhere in the working application — invoice/customer/product screens, dashboards, lists. Optimized for speed and legibility on a job site, not for warmth.
+Used everywhere in the working application, on web, Android and iOS alike — invoice/customer/product screens, dashboards, lists.
+
+On 2027-01-01 this palette replaced the original "Chantier calibré" one (safety orange `#FF6B00`, fluorescent chartreuse, neutral black ink), judged too loud and too construction-coded. The direction is quiet design: Japanese minimalism, Scandinavian hygge, soft clay. Warm cream background, near-white sheets on top, saturated chocolate ink, and the orange kept but brought down to a pastel apricot. Type and layout did not change. Code comments and older phase docs that say "Chantier calibré" mean this same primary identity.
+
+- **Pastels are fills, never text.** `bg-primary` is the apricot with chocolate text on it. `text-primary`, `text-warning` and `border-primary` resolve to deeper steps (`#8F3F10`, `#704C08`, `#C2622A`) through Tailwind's `--text-color-*` / `--border-color-*` namespaces, so no template has to choose. This is an invoicing tool: quiet must never mean washed out. Body, secondary and link text target 7:1; every other text pair stays above WCAG AA (4.5:1), in both themes. The deep blue and the status colors carry the contrast.
+- **Never put `text-white` on `bg-primary`.** Use `text-primary-fg`.
+- **Soft-clay relief.** `shadow-sm` to `shadow-xl` are redefined as wide, chocolate-tinted shadows with a faint inner top light. Borders stay: pure neumorphism would lose field edges outdoors.
+- **App icon:** orange F on a dark chocolate (`#22110A`) dog-eared sheet with a thin copper outline (`#8A5A3C`), over a square split along its diagonal: lighter brown `#5E3620` top-left, darker brown `#3E2114` bottom-right. All sizes for web, Android and iOS come from one drawing: `node scripts/build-icons.cjs` in `frontend/`. The splash screens keep the plain chocolate background.
 
 ### Palette
 
 | Token | Hex | Role |
 |---|---|---|
-| `bg` | `#FBFBF9` | Page background |
-| `surface` | `#FFFFFF` | Cards, panels |
-| `ink` | `#1A1A1A` | Primary text |
-| `ink-soft` | `#6B6B63` | Secondary/meta text |
-| `line` | `#E7E6DF` | Hairlines, dividers |
-| `accent` | `#FF6B00` | Primary buttons, active states, the total's underline rule |
-| `badge-bg` | `#D6FA2B` | Line-marking badge background (see below) |
-| `badge-ink` | `#1A1A1A` | Line-marking badge text |
-| `badge-edge` | `#A9C619` | Badge border / offset shadow |
+| `bg` | `#F7E8CF` | Page background |
+| `surface` | `#FFFDF8` | Cards, panels |
+| `ink` | `#2A1508` | Primary text |
+| `ink-soft` | `#573823` | Secondary/meta text |
+| `line` | `#D6BB9A` | Hairlines, dividers |
+| `accent` | `#C2622A` | Focus outline, native checkbox tint, the total's pulse (button fill is `primary`) |
+| `badge-bg` | `#D5DFAB` | Line-marking badge background (see below) |
+| `badge-ink` | `#2F3A17` | Line-marking badge text |
+| `badge-edge` | `#98A866` | Badge border / offset shadow |
 
 ### Typography
 
@@ -32,27 +39,44 @@ Used everywhere in the working application — invoice/customer/product screens,
 
 ### The line-marking badge
 
-The badge that marks a redistributed service line (Phase 5 — "Réparti sur les lignes") is deliberately **not** the expected safety orange/yellow pairing. It's modeled on job-site marking spray paint (the fluorescent chartreuse used to flag material or a zone) instead: `badge-bg` #D6FA2B, near-black text for maximum contrast, small border-radius (2px, not a pill), a thin darker-tint border, a 1px offset shadow, and a slight -1.5° rotation — reads as a physically-stamped tag rather than a soft SaaS pill. Raw and legible on purpose, and different enough from generic "safety colors" to feel like a deliberate choice rather than a template default.
+The badge that marks a redistributed service line (Phase 5 — "Réparti sur les lignes") is a muted matcha green: `badge-bg` #D5DFAB with dark olive text, small border-radius (2px, not a pill), a thin darker-tint border, a 1px offset shadow, and a slight -1.5° rotation. It still reads as a physically-stamped tag rather than a soft SaaS pill; only the original fluorescent chartreuse is gone.
+
+### Paper
+
+Shapes follow a restrained "paper UI": warm and slightly organic, never decorative enough to slow down reading an invoice. Everything lives in the paper section of `styles.css`.
+
+- **Hand-cut corners.** `rounded-lg`/`xl`/`2xl` resolve to four slightly unequal radii. Use these utilities as usual; don't write one-off radii.
+- **Sheets.** Bordered `bg-surface` cards get a soft contact shadow automatically. The fibre grain (`.paper-grain`) is on the page background only, never under text inside a card, field or table.
+- **Fields** are white, pressed into the sheet, with a clear accent ring on focus.
+- **`.paper-tag`** (on `app-badge`) is a small cut label.
+- **`.paper-fold`** is the logo's dog-ear, top right. Reserve it for things that *are* a document or a choice of document: the three creation modes, the invoice preview, the landing feature cards. It needs a positioned, non-scrolling element. `corner-shape: bevel` truly cuts the corner; browsers without it (Safari, so iOS) keep a rounded corner with the flap drawn inside.
+- **The "+" buttons** are pebbles when closed and unfold into a dog-eared strip of paper when open; their panel unfolds from the same edge.
+
+### Relief
+
+One rule tells what can be clicked: **raised means clickable, pressed in means current (page, step, tab) or being pressed, flat means disabled.** Fields are the opposite of buttons: hollowed out.
+
+It is deliberately slight: a 1px light line on top, a 3px hard edge at the bottom, a short cast shadow. No gradients. The relief section of `styles.css` applies it to any rounded, filled or outlined `<a>`/`<button>`, so new buttons get it without extra classes. `relief-pressed` marks a selected tab; `relief-none` opts out. Dashed "add" placeholders, plain text links and badges stay flat.
 
 ## Semantic colors
 
-A Bootstrap-style status system (primary/secondary/success/warning/danger/info), derived from "Chantier calibré" rather than generic library defaults. Each role has a **solid** variant (filled buttons, strong emphasis) and a **subtle** variant (badges, alerts, inline status) — a soft tinted background with a deep-toned, readable text color in the same hue.
+A Bootstrap-style status system (primary/secondary/success/warning/danger/info), derived from "Terre douce" rather than generic library defaults. Each role has a **solid** variant (filled buttons, strong emphasis) and a **subtle** variant (badges, alerts, inline status) — a soft tinted background with a deep-toned, readable text color in the same hue.
 
 | Role | Solid bg | Solid text | Subtle bg | Subtle text | Subtle border | Typical use |
 |---|---|---|---|---|---|---|
-| `primary` | `#FF6B00` | `#FFFFFF` | `#FDE4D0` | `#9A4A12` | `#F3B98A` | Main actions — "Enregistrer", "Prévisualiser la facture" |
-| `secondary` | `#6B6B63` | `#FFFFFF` | `#ECEAE3` | `#4A4A44` | `#D6D2C6` | Lower-emphasis actions — "Annuler", "Retour" |
-| `success` | `#1F7A4D` | `#FFFFFF` | `#DCF2E4` | `#135C36` | `#9FD9B7` | Confirmations — "Facture envoyée", "Client enregistré" |
-| `warning` | `#E8A400` | `#1A1A1A` | `#FCEFC7` | `#7A5200` | `#F0CE7A` | Needs attention, non-blocking — "SIRET non vérifié" |
-| `danger` | `#D6432C` | `#FFFFFF` | `#FBE1DB` | `#8A2A16` | `#EDA894` | Blocking/destructive — "En retard de paiement", validation errors |
-| `info` | `#2E5D82` | `#FFFFFF` | `#DCEAF2` | `#1E425C` | `#A9C7DA` | Neutral notices — "À vérifier avant commande" (Phase 9's supplier suggestions are the reference case) |
+| `primary` | `#F3934A` | `#2B1608` | `#FDE6D5` | `#74340F` | `#EEB78F` | Main actions — "Enregistrer", "Prévisualiser la facture" |
+| `secondary` | `#573823` | `#FFFFFF` | `#EBD3B1` | `#432A19` | `#C6A47C` | Lower-emphasis actions — "Annuler", "Retour" |
+| `success` | `#3A6B45` | `#FFFFFF` | `#DFEEDD` | `#27512F` | `#A5C9A5` | Confirmations — "Facture envoyée", "Client enregistré" |
+| `warning` | `#EBC26A` | `#2E2008` | `#FBEFD0` | `#5F4108` | `#E3C47C` | Needs attention, non-blocking — "SIRET non vérifié" |
+| `danger` | `#AB3A25` | `#FFFFFF` | `#FBE0D8` | `#7D2413` | `#E5A593` | Blocking/destructive — "En retard de paiement", validation errors |
+| `info` | `#245A78` | `#FFFFFF` | `#DBEAF1` | `#173F56` | `#9DC1D2` | Neutral notices — "À vérifier avant commande" (Phase 9's supplier suggestions are the reference case) |
 
 Notes on the choices:
 
-- `primary` reuses the "Chantier calibré" accent directly — there is only one primary action color in the app, not a second one invented for this system.
-- `danger` (`#D6432C`, brick-red) is deliberately a different hue register from `primary` (`#FF6B00`, orange) even though both are warm — a destructive action must never look like a shade of the main CTA.
-- `info` draws on the blueprint-blue explored in "Au carré" and the workwear denim from "Bleu de travail" — a callback to the directions that didn't become the primary identity, rather than an arbitrary blue.
-- **Shape rule:** semantic badges are straight rectangles, small radius, no rotation. The tilted, stamped look was originally reserved for the Phase 5 line-marking badge alone; Phase 1.1-4 carves out one deliberate second use — the Devis/Facture toggle on "Nouveau document" — reusing the stamp geometry (sharp 2px corners, offset shadow, -1.5° rotation) but in `info` blue, never the badge's chartreuse. Color, not shape, is what an artisan actually reads as "this means a redistributed line" vs. "this is the document-type switch" — `info`'s blueprint-blue and the badge's chartreuse are different enough hue registers (same reasoning as `danger` vs. `primary` above) that the two never risk being mistaken for each other, even sharing the tilt. Still no third reuse without the same reasoning being re-applied here.
+- `primary` is the identity's apricot — there is only one primary action color in the app, not a second one invented for this system.
+- `danger` (`#AB3A25`, terracotta) is deliberately a different hue register from `primary` (`#F3934A`, apricot) even though both are warm — a destructive action must never look like a shade of the main CTA.
+- `info` is a "calm sea" blue (deep, slightly teal), descended from the blueprint-blue explored in "Au carré" and the workwear denim from "Bleu de travail" — a callback to the directions that didn't become the primary identity, rather than an arbitrary blue.
+- **Shape rule:** semantic badges are straight rectangles, small radius, no rotation. The tilted, stamped look was originally reserved for the Phase 5 line-marking badge alone; Phase 1.1-4 carves out one deliberate second use — the Devis/Facture toggle on "Nouveau document" — reusing the stamp geometry (sharp 2px corners, offset shadow, -1.5° rotation) but in `info` blue, never the badge's matcha. Color, not shape, is what an artisan actually reads as "this means a redistributed line" vs. "this is the document-type switch" — `info`'s calm-sea blue and the badge's matcha are different enough hue registers (same reasoning as `danger` vs. `primary` above) that the two never risk being mistaken for each other, even sharing the tilt. Still no third reuse without the same reasoning being re-applied here.
 
 ## Secondary identity: "Atelier sobre" (accent only)
 
@@ -62,11 +86,11 @@ A warmer, calmer palette reserved for the few places the application speaks abou
 
 | Token | Hex | Role |
 |---|---|---|
-| `bg` | `#EDE8DE` | Warm stone/greige background |
-| `surface` | `#FBF9F4` | Cards |
-| `ink` | `#2B2622` | Text |
-| `ink-soft` | `#746A5D` | Secondary text |
-| `walnut` | `#6B4A34` | Primary accent (buttons, emphasis) — the tone of the wood being installed |
+| `bg` | `#F4E2C6` | Warm stone/greige background |
+| `surface` | `#FFFAF0` | Cards |
+| `ink` | `#2F180B` | Text |
+| `ink-soft` | `#5F412C` | Secondary text |
+| `walnut` | `#6B3F22` | Primary accent (buttons, emphasis) — the tone of the wood being installed |
 | `moss` | `#5C6B4F` | Secondary accent (progress, confirmation) |
 
 ### Typography
@@ -80,7 +104,7 @@ Work Sans (400/700) for body and UI text; **Zilla Slab (600) reserved for headin
 3. **"Mon activité" in settings** — company identity (name, SIRET, legal status), not transactional data entry.
 4. **The public landing page** (Phase 13.3) — the application talking about the artisan's business to a stranger, the same non-transactional register as the other three spots.
 
-If a new screen is being designed and it's unclear which identity applies, default to "Chantier calibré" — "Atelier sobre" is the exception, not a second theme to reach for casually.
+If a new screen is being designed and it's unclear which identity applies, default to "Terre douce" — "Atelier sobre" is the exception, not a second theme to reach for casually.
 
 ## Motion
 
@@ -116,7 +140,7 @@ Named effects to implement (prototyped in the design-comparison artifact):
 - **`actionConfirmMorph`** (Entrance band, ~250ms in, self-reverts after ~1.6s) — a button's label briefly gains a checkmark accessory and a success-tinted state after a copy/share-type action succeeds ("Copier le lien" → a checkmark + "Copié !"), then eases back to its normal state on its own rather than needing a second click to reset. Upgrades the plain instant text-swap this app's three "Copier" buttons already do (`invoice-create-preview-step`, `invoice-create-manual`, `subscribe.page`'s referral link) — the underlying state (`xCopied` signal) is unchanged, only its visual transition is.
 - **`tabSwitch`** (Entrance band) — a sliding indicator (`transform: translateX`) tracks the active option in a plain two-or-more-option tab strip, instead of the active/inactive classes just swapping instantly. Scoped to `signature-modal`'s "Dessiner"/"Importer une photo" tabs — the one plain underline-tab pattern in the app today. **Not** applied to the Devis/Facture toggle on "Nouveau document" (`invoice-create-mode-choice`) — that toggle already uses the stamp geometry (design-system.md's own "Shape rule" above), a sliding underline would fight that visual metaphor; see `stampSwitch` instead.
 - **`stampSwitch`** — when the Devis/Facture toggle's selection changes, the newly-active side replays `badgeStamp`'s existing scale-in-with-overshoot keyframe rather than an instant class swap. **Already implemented** (Phase 1.1-4, `invoice-create-mode-choice.page.ts`'s `STAMP_CLASSES`/`toggleClasses()`) — surfaced again during the 2026-08-31 brainstorm before being (nearly) re-proposed as new work; see [front/front-2-invoice-creation-flow.md](front/front-2-invoice-creation-flow.md) for the correction. Not a third reuse of the stamp shape/color (already at its sanctioned second use, per this doc's own "Shape rule") — it reuses the *motion* of an already-approved instance of the shape, the same way `scrollReveal` and `asyncReveal` already share one motion vocabulary across many call sites.
-- **`pageSlideTransition`** — replaces the current plain fade-up (`anim-page-in`/`replayPageEnterAnimation` in `app.ts`) with a directional slide on the native app shells specifically: forward navigation (deeper into a flow — e.g. board → preview, list → detail) slides in from the right, backward navigation (a real browser/router "back", not just any navigation) slides in from the left — the same forward/back convention this app's own tour-step transitions already use. Scoped to `platformService.isNativeApp()` only: on the web, the existing plain fade-up stays, since directional slide is specifically what makes a screen feel like a native push/pop stack, a metaphor that doesn't apply to a browser tab. See [front/front-1-global-shell-and-overlays.md](front/front-1-global-shell-and-overlays.md) for how "forward" vs. "back" is actually determined.
+- **`pageUnfold`** (520ms, `--ease-page`) — on every platform, navigating to another page lifts a blank sheet off it along a diagonal fold, edged by a thin (10px) flat orange band: no gradient, no shadow. Going back mirrors it. It is a separate click-through layer animating only `transform`, so the new page is usable immediately and its `position: fixed` children never shift. It does not run on first load, when only query params change, or under reduced motion. Replaced `pageSlideTransition` (native-only directional slide) on 2027-01-01.
 
 Rules that apply everywhere:
 
@@ -127,8 +151,8 @@ Rules that apply everywhere:
 
 ## Status
 
-Both palettes and the type scale are implemented as Tailwind v4 `@theme` tokens in `frontend/src/styles.css`, including a dark-mode variant of "Chantier calibré" ("Atelier sobre" stays a light-only, accent-only treatment, per its own "where it's allowed to appear" list above). "Atelier sobre" has a fourth spot as of Phase 13.3: the public landing page (`features/landing/`).
+Both palettes and the type scale are implemented as Tailwind v4 `@theme` tokens in `frontend/src/styles.css`, including a dark-mode variant of "Terre douce" ("Atelier sobre" stays a light-only, accent-only treatment, per its own "where it's allowed to appear" list above). "Atelier sobre" has a fourth spot as of Phase 13.3: the public landing page (`features/landing/`).
 
-The Materialize/Contemplative-reveal bands above are decisions made for the UI/UX polish initiative (see [front/](front/README.md)); rollout is tracked phase by phase there. `asyncReveal` is implemented app-wide: `.anim-skeleton` (styles.css) is the shared pulsing placeholder, `delayedSkeleton()` (`shared/utils/delayed-skeleton.ts`) gates it behind the ~180ms grace period, and `.anim-preview-in` (styles.css, originally written for the invoice preview mirror) is the one shared "content just arrived" reveal reused across every loading screen rather than duplicated per page. `panelStretch` is implemented as `.panel-stretch`/`.is-open` (styles.css) and used by the navbar's dropdown menus and the mobile menu, as well as (Phase 1.1-9.5) each folder card's inline product/prestation/remise checklists on "Mes dossiers". `modalMorph` is implemented (2026-08-31) across all nine modal components (`shared/utils/flip-morph.ts`, `shared/components/modal-morph.component.ts`) — build/tests verified, a live browser pass is still pending. Also implemented the same day: `buttonPress` (`BigButtonComponent`), `lineOut` (`invoice-create-lines-step.page.ts`), `actionConfirmMorph` (the app's three "Copier" buttons), `tabSwitch` (`signature-modal`'s tabs), and `pageSlideTransition` (`app.ts`/styles.css, native shells only) — all build/tests-verified, none yet live-browser-verified; see [front/front-1-global-shell-and-overlays.md](front/front-1-global-shell-and-overlays.md) and [front/front-2-invoice-creation-flow.md](front/front-2-invoice-creation-flow.md) for per-effect status and open testing items. `stampSwitch` turned out to already exist (Phase 1.1-4), found rather than built. `scrollReveal`/`cardMorph` remain not yet implemented.
+The Materialize/Contemplative-reveal bands above are decisions made for the UI/UX polish initiative (see [front/](front/README.md)); rollout is tracked phase by phase there. `asyncReveal` is implemented app-wide: `.anim-skeleton` (styles.css) is the shared pulsing placeholder, `delayedSkeleton()` (`shared/utils/delayed-skeleton.ts`) gates it behind the ~180ms grace period, and `.anim-preview-in` (styles.css, originally written for the invoice preview mirror) is the one shared "content just arrived" reveal reused across every loading screen rather than duplicated per page. `panelStretch` is implemented as `.panel-stretch`/`.is-open` (styles.css) and used by the navbar's dropdown menus and the mobile menu, as well as (Phase 1.1-9.5) each folder card's inline product/prestation/remise checklists on "Mes dossiers". `modalMorph` is implemented (2026-08-31) across all nine modal components (`shared/utils/flip-morph.ts`, `shared/components/modal-morph.component.ts`) — build/tests verified, a live browser pass is still pending. Also implemented the same day: `buttonPress` (`BigButtonComponent`), `lineOut` (`invoice-create-lines-step.page.ts`), `actionConfirmMorph` (the app's three "Copier" buttons), `tabSwitch` (`signature-modal`'s tabs), and `pageSlideTransition` (since replaced by `pageUnfold`) — all build/tests-verified, none yet live-browser-verified; see [front/front-1-global-shell-and-overlays.md](front/front-1-global-shell-and-overlays.md) and [front/front-2-invoice-creation-flow.md](front/front-2-invoice-creation-flow.md) for per-effect status and open testing items. `stampSwitch` turned out to already exist (Phase 1.1-4), found rather than built. `scrollReveal`/`cardMorph` remain not yet implemented.
 
 Every routed page also fades up on arrival (App's `replayPageEnterAnimation`, `.anim-page-in` in styles.css) — an Entrance-band effect that isn't one of the named Materialize/Contemplative effects above, but the same "no raw pop-in" principle applied to route changes themselves.

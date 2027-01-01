@@ -5,7 +5,7 @@
       type="button"
       [disabled]="syncing()"
       (click)="sync()"
-      class="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+      class="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:opacity-90 disabled:opacity-60"
     >
       {{ syncing() ? 'Actualisation…' : 'Actualiser' }}
     </button>

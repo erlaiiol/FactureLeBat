@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Terre douce" (docs/design-system.md). Overrides Capacitor's stock
+     indigo/pink, which otherwise tints native dialogs (select, date). -->
+<resources>
+    <color name="colorPrimary">#F3934A</color>
+    <color name="colorPrimaryDark">#3B2C23</color>
+    <color name="colorAccent">#8F3F10</color>
+</resources>

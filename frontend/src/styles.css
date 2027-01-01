@@ -23,100 +23,128 @@
   --font-atelier-heading: 'Zilla Slab', serif;
   --font-atelier-sans: 'Work Sans', sans-serif;
 
-  /* "Chantier calibré" — primary identity, light mode values.
-     Dark-mode values override these same tokens under :root.dark below. */
-  --color-bg: #fbfbf9;
-  --color-surface: #ffffff;
-  --color-ink: #1a1a1a;
-  --color-ink-soft: #6b6b63;
-  --color-line: #e7e6df;
-  --color-accent: #ff6b00;
+  /* "Terre douce" — primary identity, light mode values: washi cream,
+     chocolate ink, pastel apricot. Dark-mode values override these same tokens under :root.dark below. */
+  --color-bg: #f7e8cf;
+  --color-surface: #fffdf8;
+  --color-ink: #2a1508;
+  --color-ink-soft: #573823;
+  --color-line: #d6bb9a;
+  --color-accent: #c2622a;
 
-  --color-badge-bg: #d6fa2b;
-  --color-badge-ink: #1a1a1a;
-  --color-badge-edge: #a9c619;
+  --color-badge-bg: #d5dfab;
+  --color-badge-ink: #2f3a17;
+  --color-badge-edge: #98a866;
 
   /* Semantic colors — solid (filled) + subtle (tinted) variants */
-  --color-primary: #ff6b00;
-  --color-primary-fg: #ffffff;
-  --color-primary-subtle: #fde4d0;
-  --color-primary-subtle-fg: #9a4a12;
-  --color-primary-subtle-border: #f3b98a;
+  --color-primary: #f3934a;
+  --color-primary-fg: #2b1608;
+  --color-primary-subtle: #fde6d5;
+  --color-primary-subtle-fg: #74340f;
+  --color-primary-subtle-border: #eeb78f;
 
-  --color-secondary: #6b6b63;
+  --color-secondary: #573823;
   --color-secondary-fg: #ffffff;
-  --color-secondary-subtle: #eceae3;
-  --color-secondary-subtle-fg: #4a4a44;
-  --color-secondary-subtle-border: #d6d2c6;
+  --color-secondary-subtle: #ebd3b1;
+  --color-secondary-subtle-fg: #432a19;
+  --color-secondary-subtle-border: #c6a47c;
 
-  --color-success: #1f7a4d;
+  --color-success: #3a6b45;
   --color-success-fg: #ffffff;
-  --color-success-subtle: #dcf2e4;
-  --color-success-subtle-fg: #135c36;
-  --color-success-subtle-border: #9fd9b7;
+  --color-success-subtle: #dfeedd;
+  --color-success-subtle-fg: #27512f;
+  --color-success-subtle-border: #a5c9a5;
 
-  --color-warning: #e8a400;
-  --color-warning-fg: #1a1a1a;
-  --color-warning-subtle: #fcefc7;
-  --color-warning-subtle-fg: #7a5200;
-  --color-warning-subtle-border: #f0ce7a;
+  --color-warning: #ebc26a;
+  --color-warning-fg: #2e2008;
+  --color-warning-subtle: #fbefd0;
+  --color-warning-subtle-fg: #5f4108;
+  --color-warning-subtle-border: #e3c47c;
 
-  --color-danger: #d6432c;
+  --color-danger: #ab3a25;
   --color-danger-fg: #ffffff;
-  --color-danger-subtle: #fbe1db;
-  --color-danger-subtle-fg: #8a2a16;
-  --color-danger-subtle-border: #eda894;
+  --color-danger-subtle: #fbe0d8;
+  --color-danger-subtle-fg: #7d2413;
+  --color-danger-subtle-border: #e5a593;
 
-  --color-info: #2e5d82;
+  --color-info: #245a78;
   --color-info-fg: #ffffff;
-  --color-info-subtle: #dceaf2;
-  --color-info-subtle-fg: #1e425c;
-  --color-info-subtle-border: #a9c7da;
+  --color-info-subtle: #dbeaf1;
+  --color-info-subtle-fg: #173f56;
+  --color-info-subtle-border: #9dc1d2;
 
   /* Phase 1.6: categorical chart series (Margin Analytics' donut
-     breakdowns) — five hues, deliberately none of them the app's own
-     reserved semantic hues (primary orange, danger red, warning amber,
-     badge chartreuse) so a chart slice never reads as a status. This
-     specific order (blue, aqua, violet, magenta, green) is the one subset
-     of the `dataviz` skill's validated 8-slot categorical theme that
-     clears its adjacent-pair CVD/contrast gates in BOTH light and dark at
+     breakdowns) — five softened hues, deliberately none of them the app's own
+     reserved semantic hues (primary apricot, danger terracotta, warning
+     honey, badge matcha) so a chart slice never reads as a status. This
+     specific order (blue, aqua, violet, magenta, green) is a muted take on
+     the `dataviz` skill's categorical theme that clears its adjacent-pair CVD/contrast gates in BOTH light and dark at
      this app's own surface colors — order matters here, re-run
      `validate_palette.js` before reordering or adding a 6th slot. Light
-     mode's aqua/magenta steps sit below 3:1 contrast (the skill's own
-     documented trade-off for this theme) — mitigated by always pairing a
+     mode's aqua step sits below 3:1 contrast — mitigated by always pairing a
      slice with a visible legend entry (label + amount), never color alone.
      See docs/1.6/1.6-3-margin-stats-frontend.md. */
-  --color-chart-1: #2a78d6;
-  --color-chart-2: #1baf7a;
-  --color-chart-3: #4a3aa7;
-  --color-chart-4: #e87ba4;
-  --color-chart-5: #008300;
+  --color-chart-1: #3d6fa8;
+  --color-chart-2: #3fae94;
+  --color-chart-3: #6650a0;
+  --color-chart-4: #cf7397;
+  --color-chart-5: #5a8030;
 
   /* "Atelier sobre" — secondary identity, accent-only (tour, PDF header,
      "Mon activité"). Never used on data-entry screens. No dark variant:
      it's an occasional warm accent, not a working theme. */
-  --color-atelier-bg: #ede8de;
-  --color-atelier-surface: #fbf9f4;
-  --color-atelier-ink: #2b2622;
-  --color-atelier-ink-soft: #746a5d;
-  --color-atelier-walnut: #6b4a34;
+  --color-atelier-bg: #f4e2c6;
+  --color-atelier-surface: #fffaf0;
+  --color-atelier-ink: #2f180b;
+  --color-atelier-ink-soft: #5f412c;
+  --color-atelier-walnut: #6b3f22;
   --color-atelier-moss: #5c6b4f;
   /* "Mon activité" field-tier legend only (.field-tier-*): a classic
      red/orange/green traffic light, readable at a glance on atelier-bg. */
-  --color-tier-required: #d6432c;
-  --color-tier-conditional: #ec7a0c;
-  --color-tier-optional: #2f8a4e;
+  --color-tier-required: #b8422c;
+  --color-tier-conditional: #e08a3c;
+  --color-tier-optional: #4d8757;
+
+  /* Pastel apricot/honey are fills: as text or as a thin border on cream
+     they'd be unreadable. These Tailwind v4 namespaces give `text-primary`,
+     `text-warning` and `border-primary` a deeper step of the same hue while
+     `bg-primary`/`bg-warning` keep the pastel. */
+  --text-color-primary: #8f3f10;
+  --text-color-warning: #704c08;
+  --border-color-primary: #c2622a;
+
+  /* Soft-clay relief: wide, low-opacity, chocolate-tinted shadows plus a
+     faint inner top light, instead of Tailwind's neutral black ones. */
+  --shadow-sm:
+    inset 0 1px 0 var(--clay-light), 0 1px 2px var(--clay-shade-near),
+    0 4px 14px -4px var(--clay-shade-far);
+  --shadow-md:
+    inset 0 1px 0 var(--clay-light), 0 2px 4px var(--clay-shade-near),
+    0 10px 24px -8px var(--clay-shade-far);
+  --shadow-lg:
+    inset 0 1px 0 var(--clay-light), 0 3px 6px var(--clay-shade-near),
+    0 18px 36px -12px var(--clay-shade-far);
+  --shadow-xl:
+    inset 0 1px 0 var(--clay-light), 0 4px 8px var(--clay-shade-near),
+    0 28px 56px -16px var(--clay-shade-far);
+
+  /* Hand-cut paper: four slightly unequal corners per shape. `2xl` stays a
+     single value because `rounded-t-2xl`/`rounded-b-2xl` need one; its
+     uneven version is the `.rounded-2xl` rule in the paper section. */
+  --radius-lg: 0.8rem 0.6rem 0.85rem 0.65rem;
+  --radius-xl: 1.15rem 0.85rem 1.25rem 0.9rem;
+  --radius-2xl: 1.25rem;
 
   --ease-out-sharp: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-touch: 120ms;
   --duration-entrance: 250ms;
   --duration-emphasis: 400ms;
   --duration-materialize: 550ms;
-  /* `pageSlideTransition` (docs/design-system.md), native app shells only —
-     close to native iOS/Android push-transition timing, deliberately not
-     the Materialize band verbatim (that one was tuned for "a box changing
-     size," not "a full-screen view sliding into place"). */
-  --duration-page-transition: 320ms;
+  /* `pageUnfold` (docs/design-system.md): the sheet lifted off a new page. */
+  --duration-page-transition: 520ms;
+  /* Gentler start than ease-out-sharp, which has the sheet gone before the
+     eye catches the fold. */
+  --ease-page: cubic-bezier(0.45, 0.1, 0.25, 1);
 
   /* ease-out-sharp reaches ~95% of its visual travel by 50% of elapsed
      time (verified numerically — a cubic-bezier(.2,.8,.2,1) curve is
@@ -129,62 +157,80 @@
   --ease-inout-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+:root {
+  --clay-light: rgb(255 255 255 / 0.35);
+  --clay-shade-near: rgb(74 50 34 / 0.08);
+  --clay-shade-far: rgb(74 50 34 / 0.2);
+  --relief-light: rgb(255 255 255 / 0.5);
+  --relief-edge: rgb(42 21 8 / 0.2);
+}
+
 :root.dark {
-  --color-bg: #171714;
-  --color-surface: #201f1c;
-  --color-ink: #f2f1ec;
-  --color-ink-soft: #a6a49a;
-  --color-line: #34332d;
-  --color-accent: #ff8533;
+  --color-bg: #1c120a;
+  --color-surface: #2d1f15;
+  --color-ink: #fff4e6;
+  --color-ink-soft: #dfc8ae;
+  --color-line: #634a35;
+  --color-accent: #f39d5c;
 
-  --color-badge-bg: #c7ea1f;
-  --color-badge-ink: #14170a;
-  --color-badge-edge: #97ad1a;
+  --text-color-primary: #f6bd94;
+  --text-color-warning: #f0d190;
+  --border-color-primary: #f39d5c;
 
-  --color-primary: #ff8533;
-  --color-primary-fg: #1a1a1a;
-  --color-primary-subtle: #4a2a10;
-  --color-primary-subtle-fg: #f7c79a;
-  --color-primary-subtle-border: #7a4620;
+  --clay-light: rgb(255 255 255 / 0.05);
+  --clay-shade-near: rgb(0 0 0 / 0.2);
+  --clay-shade-far: rgb(0 0 0 / 0.45);
+  --relief-light: rgb(255 255 255 / 0.18);
+  --relief-edge: rgb(0 0 0 / 0.32);
 
-  --color-secondary: #9a988d;
-  --color-secondary-fg: #1a1a1a;
-  --color-secondary-subtle: #34332c;
-  --color-secondary-subtle-fg: #d6d2c6;
-  --color-secondary-subtle-border: #4a483f;
+  --color-badge-bg: #c3d08c;
+  --color-badge-ink: #222a10;
+  --color-badge-edge: #8f9f5e;
 
-  --color-success: #3fbd80;
-  --color-success-fg: #0d1f16;
-  --color-success-subtle: #123423;
-  --color-success-subtle-fg: #9fd9b7;
-  --color-success-subtle-border: #1f5c3d;
+  --color-primary: #f39d5c;
+  --color-primary-fg: #28160a;
+  --color-primary-subtle: #522f1a;
+  --color-primary-subtle-fg: #fbd3b5;
+  --color-primary-subtle-border: #8a5631;
 
-  --color-warning: #f0be3d;
-  --color-warning-fg: #1a1a1a;
-  --color-warning-subtle: #40330c;
-  --color-warning-subtle-fg: #f0ce7a;
-  --color-warning-subtle-border: #7a5200;
+  --color-secondary: #baa999;
+  --color-secondary-fg: #1f1711;
+  --color-secondary-subtle: #402d1f;
+  --color-secondary-subtle-fg: #f0dfcb;
+  --color-secondary-subtle-border: #74573f;
 
-  --color-danger: #e8705a;
-  --color-danger-fg: #1a1200;
-  --color-danger-subtle: #401d15;
-  --color-danger-subtle-fg: #eda894;
-  --color-danger-subtle-border: #8a2a16;
+  --color-success: #8cc48f;
+  --color-success-fg: #0f2011;
+  --color-success-subtle: #253d28;
+  --color-success-subtle-fg: #c2e3c1;
+  --color-success-subtle-border: #467049;
 
-  --color-info: #6ea3c9;
-  --color-info-fg: #0d1a24;
-  --color-info-subtle: #13293a;
-  --color-info-subtle-fg: #a9c7da;
-  --color-info-subtle-border: #1e425c;
+  --color-warning: #ebc676;
+  --color-warning-fg: #2a1d06;
+  --color-warning-subtle: #47371a;
+  --color-warning-subtle-fg: #f5dca5;
+  --color-warning-subtle-border: #80652c;
+
+  --color-danger: #ee8c76;
+  --color-danger-fg: #2b0f08;
+  --color-danger-subtle: #52251b;
+  --color-danger-subtle-fg: #f9c4b6;
+  --color-danger-subtle-border: #934636;
+
+  --color-info: #7db6d1;
+  --color-info-fg: #0a1f2b;
+  --color-info-subtle: #183747;
+  --color-info-subtle-fg: #bfdfee;
+  --color-info-subtle-border: #366379;
 
   /* Phase 1.6 — same five slots as light mode above, dark-surface steps
      from the same `dataviz` skill theme, re-validated against this
-     specific order for the dark surface (#1a1a19). */
-  --color-chart-1: #3987e5;
-  --color-chart-2: #199e70;
-  --color-chart-3: #9085e9;
-  --color-chart-4: #d55181;
-  --color-chart-5: #008300;
+     specific order for the dark surface (#28201a). */
+  --color-chart-1: #4f86c6;
+  --color-chart-2: #45ac92;
+  --color-chart-3: #8a72cc;
+  --color-chart-4: #d77f9f;
+  --color-chart-5: #5f8a35;
 }
 
 * {
@@ -278,35 +324,65 @@ button:not(:disabled) {
   animation: page-in var(--duration-entrance) var(--ease-out-sharp);
 }
 
-/* `pageSlideTransition` (docs/design-system.md, front-1-global-shell-and-
-   overlays.md): native-app-only directional replacement for `.anim-page-in`
-   — App.replayPageEnterAnimation picks one of these three based on platform
-   + the triggering NavigationStart's own `navigationTrigger`. */
-@keyframes page-slide-forward {
+/* `pageUnfold` (docs/design-system.md): on navigation a blank sheet is lifted
+   off the new page along a diagonal fold, the same fold as the logo's corner.
+   It is a separate, click-through layer: <main> itself must never carry a
+   transform (see page-in above), and the page below is usable at once.
+   The square's side is 100vw + 100vh with its main diagonal starting on the
+   viewport's top-right corner, so moving it by half its size clears the
+   viewport exactly. Only `transform` animates. */
+.page-sheet {
+  position: fixed;
+  inset: 0;
+  top: var(--nav-height, 0px);
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+.page-sheet > div {
+  position: absolute;
+  top: -100vw;
+  left: 0;
+  width: calc(100vw + 100vh);
+  height: calc(100vw + 100vh);
+  /* One thin, flat, hard-edged band: no shading, no cast shadow. */
+  background: linear-gradient(
+    to top right,
+    var(--color-bg) calc(50% - 10px),
+    var(--color-primary) calc(50% - 10px) 50%,
+    transparent 50%
+  );
+}
+@keyframes page-sheet-lift {
   from {
-    opacity: 0;
-    transform: translateX(24px);
+    transform: none;
   }
   to {
-    opacity: 1;
-    transform: translateX(0);
+    transform: translate(-52%, 52%);
   }
 }
-@keyframes page-slide-back {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
+@keyframes page-sheet-show {
+  from,
   to {
-    opacity: 1;
-    transform: translateX(0);
+    visibility: visible;
   }
 }
-.anim-page-slide-forward {
-  animation: page-slide-forward var(--duration-page-transition) var(--ease-out-sharp);
+.page-sheet.is-turning {
+  animation: page-sheet-show var(--duration-page-transition);
 }
-.anim-page-slide-back {
-  animation: page-slide-back var(--duration-page-transition) var(--ease-out-sharp);
+.page-sheet.is-turning > div {
+  will-change: transform;
+  animation: page-sheet-lift var(--duration-page-transition) var(--ease-page) both;
+}
+/* Going back turns the page the other way. */
+.page-sheet.is-back {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-sheet {
+    display: none;
+  }
 }
 
 /* design-system.md's `asyncReveal`: the display treatment for any element
@@ -395,7 +471,37 @@ button:not(:disabled) {
      endpoints are the same value type (length vs flex) — mixing fr and rem
      here made the column snap open instantly instead of sliding. */
   grid-template-columns: 3.5rem 0rem;
-  transition: grid-template-columns var(--duration-entrance) var(--ease-out-sharp);
+  position: relative;
+  border-radius: 1.75rem 1.55rem 1.8rem 1.6rem;
+  transition:
+    grid-template-columns var(--duration-emphasis) var(--ease-out-sharp),
+    border-radius var(--duration-emphasis) var(--ease-out-sharp);
+}
+/* Closed it is a pebble; open it is a strip of paper whose label unfolds from
+   the "+" and whose corner is dog-eared like the logo's. */
+.fixed-add-button > span:first-child {
+  transition: transform var(--duration-emphasis) var(--ease-out-sharp);
+}
+.fixed-add-button > span:last-child {
+  transform: perspective(28rem) rotateY(-75deg);
+  transform-origin: left center;
+  transition:
+    transform var(--duration-emphasis) var(--ease-out-sharp),
+    opacity var(--duration-entrance) var(--ease-out-sharp);
+}
+.fixed-add-button::after {
+  transform: scale(0);
+  transition: transform var(--duration-emphasis) var(--ease-out-sharp);
+}
+.fixed-add-button.is-open {
+  border-radius: 1rem var(--fold-size) 0.85rem 1.15rem;
+}
+.fixed-add-button.is-open > span:first-child {
+  transform: rotate(90deg);
+}
+.fixed-add-button.is-open > span:last-child,
+.fixed-add-button.is-open::after {
+  transform: none;
 }
 /* hover: hover — a touchscreen tap still matches a bare `:hover` and, with
    no real pointer to trigger mouseleave, that state sticks until the next
@@ -408,6 +514,14 @@ button:not(:disabled) {
 @media (hover: hover) {
   .fixed-add-button:hover {
     grid-template-columns: 3.5rem 14.5rem;
+    border-radius: 1rem var(--fold-size) 0.85rem 1.15rem;
+  }
+  .fixed-add-button:hover > span:first-child {
+    transform: rotate(90deg);
+  }
+  .fixed-add-button:hover > span:last-child,
+  .fixed-add-button:hover::after {
+    transform: none;
   }
 }
 .fixed-add-button.is-open {
@@ -452,7 +566,19 @@ button:not(:disabled) {
     left: 100%;
     margin-left: 0.75rem;
     width: 20rem;
-    animation: line-in var(--duration-entrance) var(--ease-out-sharp);
+    transform-origin: left top;
+    animation: paper-unfold var(--duration-emphasis) var(--ease-out-sharp);
+  }
+}
+
+@keyframes paper-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateY(-38deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(60rem) rotateY(0);
   }
 }
 
@@ -887,9 +1013,168 @@ input[type='date']::-webkit-calendar-picker-indicator {
    is created and position: sticky keeps working. Native shells also lock
    the scale entirely, see main.ts. */
 html {
+  /* Overscroll/rubber-band area, otherwise white behind the cream page. */
+  background-color: var(--color-bg);
+  /* Native checkboxes/radios/ranges, otherwise browser blue. */
+  accent-color: var(--color-accent);
   touch-action: manipulation;
 }
 html,
 body {
   overflow-x: clip;
+}
+
+/* ---- Paper (docs/design-system.md#paper) ---------------------------------
+   Lives in `components` so any Tailwind utility on the element still wins. */
+@layer components {
+  /* Barely-there fibre grain, on the page background only: never under the
+     text of a card, a field or a table. */
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* Cards are sheets lying on that background. */
+  .border.bg-surface:is(.rounded-xl, .rounded-2xl),
+  .bg-atelier-surface.rounded-2xl {
+    box-shadow:
+      0 1px 1px var(--clay-shade-near),
+      0 6px 18px -8px var(--clay-shade-far);
+  }
+
+  /* Fields are pressed into the sheet, and light up when focused. */
+  :is(input, select, textarea).border.border-line {
+    background-color: var(--color-surface);
+  }
+  :is(input, select, textarea).border:is(.border-line, .bg-atelier-surface) {
+    box-shadow: inset 0 2px 3px var(--clay-shade-near);
+    transition:
+      border-color var(--duration-touch) var(--ease-out-sharp),
+      box-shadow var(--duration-touch) var(--ease-out-sharp);
+  }
+  :is(input, select, textarea).border:is(.border-line, .bg-atelier-surface):focus {
+    border-color: var(--border-color-primary);
+    outline: 2px solid var(--border-color-primary);
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-primary) 28%, transparent);
+  }
+
+  /* Outlined buttons are made of the same paper as cards, not see-through. */
+  :is(a, button).border {
+    background-color: var(--color-surface);
+  }
+
+  /* Badges are small hand-cut labels. */
+  .paper-tag {
+    border-radius: 0.3rem 0.55rem 0.35rem 0.6rem;
+    box-shadow: 0 1px 2px var(--clay-shade-near);
+  }
+}
+
+.rounded-2xl {
+  border-radius: 1.5rem 1.1rem 1.65rem 1.2rem;
+}
+
+/* The logo's dog-ear. `corner-shape: bevel` really cuts the corner (and the
+   border and shadow follow); browsers without it, Safari included, keep a
+   rounded corner with the same flap drawn in it. Needs a positioned element
+   that does not scroll. */
+:root {
+  --fold-size: 1.25rem;
+}
+.paper-fold {
+  --fold-size: 1.6rem;
+  border-top-right-radius: var(--fold-size);
+}
+.paper-fold::after,
+.fixed-add-button::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--fold-border, 0px) * -1);
+  right: calc(var(--fold-border, 0px) * -1);
+  width: var(--fold-size);
+  height: var(--fold-size);
+  border-bottom-left-radius: 0.35rem;
+  background: linear-gradient(to top right, var(--fold-color) 50%, transparent 50%);
+  filter: drop-shadow(-1px 1px 1px var(--clay-shade-far));
+  transform-origin: top right;
+  pointer-events: none;
+}
+.paper-fold {
+  --fold-border: 1px;
+  --fold-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface));
+}
+.paper-fold.border-2 {
+  --fold-border: 2px;
+  --fold-color: var(--color-primary);
+}
+.fixed-add-button {
+  --fold-color: rgb(255 255 255 / 0.5);
+}
+@supports (corner-shape: bevel) {
+  .paper-fold,
+  .fixed-add-button:is(.is-open, :hover) {
+    corner-shape: round bevel round round;
+  }
+}
+
+/* "Atelier sobre" panels stay cream in dark mode, so the working theme's
+   light-on-dark text tokens used inside them must go back to dark ink. */
+:root.dark .bg-atelier-bg {
+  --color-ink: var(--color-atelier-ink);
+  --color-ink-soft: var(--color-atelier-ink-soft);
+  --color-danger: #ab3a25;
+  --text-color-primary: #8f3f10;
+}
+
+/* ---- Relief (docs/design-system.md#relief) --------------------------------
+   Raised = clickable, pressed in = current or being pressed, flat = disabled.
+   Matches anything already styled as a button (a rounded, filled or outlined
+   <a>/<button>), so templates need no extra class. Flat hard edges only, no
+   gradient. Unlayered on purpose: it replaces `shadow-*` utilities, and the
+   Tailwind ring variables are carried along so `ring-*` keeps working. */
+:is(a, button, label.bg-surface):is(
+    .rounded,
+    .rounded-md,
+    .rounded-lg,
+    .rounded-xl,
+    .rounded-2xl,
+    .rounded-full
+  ):is(
+    .border,
+    .border-2,
+    .bg-primary,
+    .bg-secondary,
+    .bg-success,
+    .bg-warning,
+    .bg-danger,
+    .bg-info,
+    .bg-secondary-subtle,
+    .bg-surface,
+    .bg-atelier-ink,
+    .bg-atelier-surface,
+    [class*='bg-[var(--color-atelier-walnut)]']
+  ):not(.border-dashed, :disabled, [aria-disabled='true'], .relief-none) {
+  --relief-cast: 0 2px 3px var(--clay-shade-near), 0 6px 12px -6px var(--clay-shade-far);
+  box-shadow:
+    inset 0 1px 0 var(--relief-light),
+    inset 0 -3px 0 var(--relief-edge),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--relief-cast);
+
+  &.fixed-add-button {
+    --relief-cast: 0 3px 5px var(--clay-shade-near), 0 14px 26px -10px var(--clay-shade-far);
+  }
+
+  /* Current page, step or tab, and any button while held down. */
+  &:is(a.bg-info, a.\!bg-primary, .relief-pressed),
+  &:active {
+    box-shadow:
+      inset 0 2px 0 var(--relief-edge),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000);
+  }
+  &:active {
+    translate: 0 1px;
+  }
 }

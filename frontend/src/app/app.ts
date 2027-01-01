@@ -71,16 +71,6 @@ const BILLING_DOT_CLASSES: Record<BillingButtonState, string> = {
   trial: 'border border-ink-soft/50',
 };
 
-// `pageSlideTransition`: every class `replayPageEnterAnimation` might have
-// applied on a previous navigation — all removed before picking the next
-// one, since which one was last used depends on that navigation's own
-// trigger.
-const PAGE_ENTER_ANIMATION_CLASSES = [
-  'anim-page-in',
-  'anim-page-slide-forward',
-  'anim-page-slide-back',
-];
-
 // Phase 1.1-9: '/dossiers' added so the "Mon répertoire" button highlights
 // while browsing it too, same standing as the three routes already here.
 // Note: '/remises' is a pre-existing gap in this array (predates this
@@ -153,7 +143,7 @@ export class App {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  // `pageSlideTransition` — see the constructor's own subscription for why
+  // `pageUnfold` — see the constructor's own subscription for why
   // this is set on NavigationStart and read on the following NavigationEnd.
   private lastNavigationTrigger: NavigationStart['navigationTrigger'] | null = null;
 
@@ -190,6 +180,8 @@ export class App {
   // of popping in with the router swap — one place for every route, rather
   // than each page owning its own copy of the same class.
   @ViewChild('mainContent') private readonly mainContentRef?: ElementRef<HTMLElement>;
+  @ViewChild('pageSheet') private readonly pageSheetRef?: ElementRef<HTMLElement>;
+  private lastPagePath: string | null = null;
 
   protected readonly resendingVerification = signal(false);
 
@@ -247,7 +239,7 @@ export class App {
     // Ships any failure reports queued while offline / before an app kill.
     this.clientLogService.start();
 
-    // `pageSlideTransition` (docs/design-system.md): captured on every
+    // `pageUnfold` (docs/design-system.md): captured on every
     // NavigationStart, consumed by the very next NavigationEnd below —
     // navigations are strictly sequential in normal operation, so no
     // per-navigation-id correlation is needed. 'popstate' is the browser/
@@ -273,10 +265,11 @@ export class App {
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((event) => {
         this.dataMenuOpen.set(false);
         this.mobileMenuOpen.set(false);
         this.replayPageEnterAnimation();
+        this.replayPageUnfold(event.urlAfterRedirects);
       });
 
     // Fetches once per login (isAuthenticated only flips on log in/out —
@@ -423,34 +416,43 @@ export class App {
   // Removing and re-adding the class (with a forced reflow between the two)
   // is what makes the same CSS animation restart on every navigation —
   // toggling a class that's already present is a no-op to the browser.
-  // `pageSlideTransition`: picks a directional slide over the plain fade on
-  // native app shells only — the push/pop-stack metaphor a slide implies is
-  // specifically a native-app convention, not a browser-tab one (web keeps
-  // the original plain fade unconditionally). All three classes are removed
-  // regardless of which one was last applied, since which one that was
-  // depends on the previous navigation's own trigger.
   private replayPageEnterAnimation(): void {
     const element = this.mainContentRef?.nativeElement;
     if (!element) {
       return;
     }
-    for (const cls of PAGE_ENTER_ANIMATION_CLASSES) {
-      element.classList.remove(cls);
-    }
+    element.classList.remove('anim-page-in');
     void element.offsetWidth;
-    element.classList.add(this.pageEnterAnimationClass());
+    element.classList.add('anim-page-in');
   }
 
-  private pageEnterAnimationClass(): string {
-    if (!this.platformService.isNativeApp()) {
-      return 'anim-page-in';
+  // `pageUnfold` (docs/design-system.md): only when the page itself changes —
+  // not on the first load, nor when a page merely updates its own query
+  // params (filters, tabs).
+  private replayPageUnfold(url: string): void {
+    const path = url.split(/[?#]/)[0];
+    const previousPath = this.lastPagePath;
+    this.lastPagePath = path;
+    const sheet = this.pageSheetRef?.nativeElement;
+    if (!sheet || previousPath === null || previousPath === path) {
+      return;
+    }
+    sheet.classList.remove('is-turning');
+    sheet.classList.toggle('is-back', this.isBackNavigation());
+    void sheet.offsetWidth;
+    sheet.classList.add('is-turning');
+  }
+
+  private isBackNavigation(): boolean {
+    if (this.lastNavigationTrigger !== 'popstate') {
+      return false;
     }
     // popstate alone can't tell a history forward (right-edge swipe) from a
-    // back — EdgeSwipeNavigationService tracks the actual direction.
-    return this.lastNavigationTrigger === 'popstate' &&
-      this.edgeSwipeNavigation.lastDirection() === 'back'
-      ? 'anim-page-slide-back'
-      : 'anim-page-slide-forward';
+    // back — EdgeSwipeNavigationService tracks the actual direction on the
+    // native shells. In a browser tab it reads as "back".
+    return (
+      !this.platformService.isNativeApp() || this.edgeSwipeNavigation.lastDirection() === 'back'
+    );
   }
 
   private isDataSectionRoute(url: string): boolean {

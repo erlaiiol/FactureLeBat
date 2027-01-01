@@ -399,7 +399,9 @@
     <!-- The document mirror: same information the real PDF will show, laid
          out to resemble it, but plain HTML — not the rendered PDF itself —
          so each technical detail below can be individually hovered/clicked. -->
-    <div class="anim-preview-in rounded-xl border border-line bg-surface p-6 shadow-sm">
+    <div
+      class="paper-fold anim-preview-in relative rounded-xl border border-line bg-surface p-6 shadow-sm"
+    >
       @if (hasLogo()) {
         <div class="mb-3 flex justify-end">
           <img
