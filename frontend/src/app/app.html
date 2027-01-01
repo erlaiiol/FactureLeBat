@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-bg text-ink font-sans">
+<div class="paper-grain min-h-screen bg-bg text-ink font-sans">
   <app-mobile-app-banner />
   @if (authService.isAuthenticated()) {
     <!-- #topBar's rendered height (nav + the email-verification banner
@@ -222,7 +222,7 @@
               </a>
               <a
                 routerLink="/abonnement"
-                class="ml-auto flex h-2.5 w-2.5 shrink-0 rounded-full"
+                class="relief-none ml-auto flex h-2.5 w-2.5 shrink-0 rounded-full"
                 [class]="billingDotClasses()"
                 [attr.aria-label]="billingButtonAriaLabel()"
                 title="Mon abonnement"
@@ -737,6 +737,8 @@
       }
     </div>
   }
+  <!-- `pageUnfold` (styles.css): decorative sheet lifted off each new page. -->
+  <div #pageSheet class="page-sheet" aria-hidden="true"><div></div></div>
   <main #mainContent class="anim-page-in" [class]="isFullBleed() ? '' : 'mx-auto max-w-3xl p-4'">
     <router-outlet />
   </main>

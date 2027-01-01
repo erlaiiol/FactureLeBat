@@ -1364,7 +1364,7 @@ export class InvoiceCreateLinesStepPage {
           left: `${from.left}px`,
           width: `${from.width}px`,
           height: `${from.height}px`,
-          boxShadow: '0 20px 40px -12px rgb(0 0 0 / 0.25)',
+          boxShadow: '0 20px 40px -12px rgb(74 50 34 / 0.25)',
           easing: spring,
         },
         {
@@ -1373,7 +1373,7 @@ export class InvoiceCreateLinesStepPage {
           width: `${from.width}px`,
           height: `${to.height}px`,
           offset: 0.55,
-          boxShadow: '0 20px 40px -12px rgb(0 0 0 / 0.18)',
+          boxShadow: '0 20px 40px -12px rgb(74 50 34 / 0.18)',
           easing: spring,
         },
         {
@@ -1381,7 +1381,7 @@ export class InvoiceCreateLinesStepPage {
           left: `${to.left}px`,
           width: `${to.width}px`,
           height: `${to.height}px`,
-          boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+          boxShadow: '0 4px 14px -4px rgb(74 50 34 / 0.16)',
         },
       ],
       { duration, fill: 'forwards' },

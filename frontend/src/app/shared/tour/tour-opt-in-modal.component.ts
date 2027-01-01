@@ -20,7 +20,14 @@ import { TourService } from './tour.service';
       panelClass="bg-atelier-surface text-atelier-ink font-atelier-sans flex w-full max-w-sm flex-col gap-4 rounded-2xl p-6 shadow-2xl"
     >
       <div class="flex flex-col gap-1">
-        <h2 class="font-atelier-heading text-lg font-semibold">Activer les tutoriels ?</h2>
+        <div
+          class="mb-2 flex items-end justify-between gap-2 border-b-2 border-[var(--color-atelier-bg)]"
+        >
+          <h2 class="font-atelier-heading self-center text-lg font-semibold">
+            Activer les tutoriels ?
+          </h2>
+          <img src="/mascotte/salut.webp" alt="" class="h-24 w-auto shrink-0 select-none" />
+        </div>
         <p class="text-atelier-ink-soft text-sm">
           De courtes visites guidées vous montrent chaque écran la première fois que vous l'ouvrez,
           à commencer par votre première facture. Vous pourrez changer d'avis à tout moment dans «

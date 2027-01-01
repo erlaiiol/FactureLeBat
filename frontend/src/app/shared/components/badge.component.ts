@@ -11,7 +11,7 @@ import { ButtonTone, ButtonVariant } from './big-button.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
-      class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium"
+      class="paper-tag inline-flex items-center px-2.5 py-0.5 text-xs font-medium"
       [class]="variantClasses()"
     >
       <ng-content />

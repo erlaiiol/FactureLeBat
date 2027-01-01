@@ -16,6 +16,25 @@ export type TourStepCondition =
   | 'noDiscounts'
   | 'hasDiscounts';
 
+// The guide's character (docs/mascotte), one expression per step. Each name is
+// a picture in public/mascotte, rendered by scripts/build-mascot.cjs.
+export type MascotMood =
+  | 'complicite'
+  | 'concentration'
+  | 'determination'
+  | 'doute'
+  | 'embarras'
+  | 'emerveillement'
+  | 'enthousiasme'
+  | 'fierte'
+  | 'inquietude'
+  | 'joie'
+  | 'perplexite'
+  | 'reflexion'
+  | 'salut'
+  | 'soulagement'
+  | 'surprise';
+
 export interface TourStepDefinition {
   // A stable name other steps can jump to via `next`/`nextByAnchor`. Only
   // needed on a step that's an actual jump target.
@@ -83,6 +102,9 @@ export interface TourStepDefinition {
   // makes something appear (a picked product becoming a line with a
   // quantity field) rather than being a click/input on the step's own anchor.
   advanceWhenAnchor?: { anchorId: string; next: string };
+  // Matches what the step says: wondering on a question, thinking on a search,
+  // cheering on a first saved item…
+  mood: MascotMood;
   title: string;
   body: string;
 }
@@ -100,16 +122,19 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
     id: 'invoice-creation',
     steps: [
       {
+        mood: 'salut',
         title: 'Bienvenue sur FactureLe !',
         body: 'Créons votre première facture ensemble, étape par étape.',
       },
       {
         anchorId: 'invoice-devis-facture-toggle',
+        mood: 'perplexite',
         title: 'Devis ou facture ?',
         body: "C'est le premier choix à faire à chaque nouveau document. Un devis se convertit ensuite en facture identique en un clic, une fois accepté par le client — inutile de tout ressaisir.",
       },
       {
         anchorId: 'invoice-mode-choice',
+        mood: 'reflexion',
         title: 'Trois façons de facturer',
         body: 'Rapide (recommandé) : vous êtes guidé pas à pas. Manuel : un tableau libre, comme sur le document final. Voix haute : le brouillon se remplit depuis ce que vous dites. Cliquez sur votre choix, ou « Suivant » pour continuer en mode rapide.',
       },
@@ -122,12 +147,14 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         route: '/factures/nouvelle/rapide/client',
         anchorId: 'invoice-new-customer-button',
         advanceOn: 'click',
+        mood: 'complicite',
         title: 'Créez votre premier client',
         body: "Aucun client enregistré pour l'instant : cliquez ici pour en créer un, pas à pas.",
       },
       {
         showIf: 'noCustomers',
         anchorId: 'invoice-customer-picker',
+        mood: 'concentration',
         title: 'Ses informations',
         body: 'Le nom et ses coordonnées suffisent, pas besoin de tout remplir. Une fois enregistré, ce client sera réutilisable sur toutes vos prochaines factures — plus jamais besoin de ressaisir ses coordonnées.',
       },
@@ -135,6 +162,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'hasCustomers',
         route: '/factures/nouvelle/rapide/client',
         anchorId: 'invoice-customer-picker',
+        mood: 'complicite',
         title: 'Choisissez votre client',
         body: 'Sélectionnez un client déjà enregistré, ou créez-en un nouveau en un clic — il sera lui aussi réutilisable pour vos prochaines factures.',
       },
@@ -154,6 +182,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // product/prestation rows the artisan needs to click next.
         popoverPlacement: 'corner',
         suivantClicksAnchor: true,
+        mood: 'enthousiasme',
         title: 'Ajoutez un matériau, un produit ou une prestation',
         body: 'Le bouton orange ouvre votre catalogue de produits, le bleu celui de vos prestations (main-d’œuvre, forfait, déplacement…). Cliquez sur celui qu’il vous faut : vous pourrez toujours utiliser l’autre juste après.',
       },
@@ -170,6 +199,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         next: 'product-pick',
         advanceWhenAnchor: { anchorId: 'invoice-line-quantity', next: 'product-quantity' },
         popoverPlacement: 'corner',
+        mood: 'fierte',
         title: 'Vos produits, classés par dossier',
         body: 'Vos dossiers apparaissent en premier dans cette liste — dépliez celui du chantier en cours pour retrouver vos produits plus vite. Ceux qui n’appartiennent à aucun dossier restent listés en dessous.',
       },
@@ -190,6 +220,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         requiresAction: true,
         advanceWhenAnchor: { anchorId: 'invoice-line-quantity', next: 'product-quantity' },
         popoverPlacement: 'corner',
+        mood: 'determination',
         title: 'Choisissez un produit',
         body: 'Cliquez sur un produit déjà enregistré pour l’ajouter à la facture, ou choisissez « + Nouveau produit » pour en créer un. Le tutoriel continue dès que le produit est ajouté.',
       },
@@ -198,6 +229,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         anchorId: 'invoice-line-quantity',
         advanceOn: 'input',
         next: 'product-card',
+        mood: 'concentration',
         title: 'Indiquez le métrage du chantier',
         body: 'Renseignez la quantité réellement nécessaire (m², mètres, unités… selon le produit). Le prix total se calcule automatiquement.',
       },
@@ -205,6 +237,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'product-card',
         anchorId: 'invoice-lines-gallery',
         next: 'total',
+        mood: 'complicite',
         title: 'Une carte modifiable',
         body: 'Chaque ligne validée devient une carte : cliquez pour la rouvrir et ajuster ses informations. Le bouton « Mettre à jour » dans la fiche enregistre (ou non, à vous de voir) ces changements dans votre catalogue — sinon ils ne concernent que cette facture.',
       },
@@ -216,6 +249,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // to the top of the viewport that the default math's "flip above"
         // fallback still lands the popover on its own header/first rows.
         popoverPlacement: 'corner',
+        mood: 'soulagement',
         title: 'Votre marge, calculée pour vous',
         body: 'Que vous préfériez fixer un montant net ou une marge en pourcentage, le calcul se fait tout seul et de la même façon pour chaque facture — aucun favoritisme, le même mode de calcul pour tous vos clients. Choisissez « + Nouvelle prestation » pour en créer une, ou cliquez sur une prestation déjà enregistrée.',
       },
@@ -227,6 +261,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         anchorId: 'invoice-service-flyout',
         next: 'service-card',
         popoverPlacement: 'corner',
+        mood: 'fierte',
         title: 'Vos prestations, classées par dossier',
         body: 'Vos dossiers apparaissent en premier ici aussi — dépliez celui du chantier en cours pour retrouver vos prestations plus vite. Celles qui n’appartiennent à aucun dossier restent listées en dessous.',
       },
@@ -234,12 +269,14 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'service-card',
         anchorId: 'invoice-lines-gallery',
         next: 'total',
+        mood: 'complicite',
         title: 'Une carte modifiable, elle aussi',
         body: 'Comme pour les produits, une prestation validée devient une carte : cliquez pour rouvrir ses détails, ajuster le montant ou sa visibilité, et retrouvez le bouton « Mettre à jour » pour l’enregistrer dans votre catalogue si vous le souhaitez.',
       },
       {
         id: 'total',
         anchorId: 'invoice-total',
+        mood: 'emerveillement',
         title: 'Le total, en direct',
         body: 'Le montant total se met à jour automatiquement au fur et à mesure de la saisie.',
       },
@@ -251,6 +288,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // /apercu — placed after it, this step's anchor never mounted and
         // it was silently skipped on every run. No advanceOn: it opens the
         // PDF modal, which is the artisan's call, not a step transition.
+        mood: 'reflexion',
         title: 'Prévisualisez à tout moment',
         body: "Consultez l'aperçu PDF de la facture avant même de l'enregistrer.",
       },
@@ -270,6 +308,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // out straight through to 'preview'.
         route: '/factures/nouvelle/rapide/apercu',
         anchorId: 'invoice-deposit-toggle',
+        mood: 'doute',
         title: 'Demander un acompte (facultatif)',
         body: 'Souvent 30 ou 40 % du total, à recevoir avant de commencer le chantier. Une fois votre pourcentage habituel enregistré dans « Mon entreprise », il se propose automatiquement ici — toujours modifiable pour ce document précis.',
       },
@@ -284,6 +323,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // step's own anchor-wait (see TourService.waitForAnchor) is what
         // actually holds the reveal until the real save has gone through.
         advanceOn: 'click',
+        mood: 'determination',
         title: 'Créez votre document',
         body: "Une fois l'aperçu vérifié, cliquez ici pour l'enregistrer définitivement.",
       },
@@ -291,6 +331,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'created',
         anchorId: 'invoice-created-success',
         celebrate: true,
+        mood: 'joie',
         title: '🎉 Et voilà, c’est enregistré !',
         body: 'Téléchargez-le ou envoyez-le par mail juste au-dessus. Et si c’était votre premier client, produit ou prestation aujourd’hui : ils sont désormais enregistrés et réutilisables sur toutes vos prochaines factures.',
       },
@@ -302,16 +343,19 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         // one" precedent as 'invoice-line-quantity'.
         id: 'sign-action',
         anchorId: 'invoice-sign-action',
+        mood: 'complicite',
         title: 'Faites signer votre client (facultatif)',
         body: 'Signature à l’écran ou photo d’un papier déjà signé : rien d’obligatoire pour enregistrer le document, et cette action reste aussi accessible plus tard, depuis « Mes documents », sans avoir à rouvrir ce document.',
       },
       {
         id: 'menu',
         anchorId: 'nav-my-documents',
+        mood: 'soulagement',
         title: 'Vos documents, toujours accessibles',
         body: 'Une fois enregistrée, votre facture (ou devis) apparaît ici, dans « Mes documents » — modifiable, à relancer, ou à marquer payée en un clic. C’est aussi ce qui alimente vos « Statistiques » : rien à ressaisir. Et chaque client, produit ou prestation ajouté aujourd’hui rend votre prochaine visite de chantier encore plus rapide à facturer.',
       },
       {
+        mood: 'enthousiasme',
         title: 'Vous êtes prêt !',
         body: 'Vous savez tout pour créer vos factures. Vos clients, produits et prestations restent modifiables à tout moment via le bouton dédié dans chaque liste ("Mes clients", "Mes produits", "Mes prestations"). Bon travail !',
       },
@@ -326,49 +370,58 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
     id: 'invoice-creation-manual',
     steps: [
       {
+        mood: 'salut',
         title: 'Le mode manuel',
         body: "Ce tableau se remplit comme la facture finale : cliquez n'importe où pour écrire.",
       },
       {
         anchorId: 'manual-customer-fields',
+        mood: 'concentration',
         title: 'Le client',
         body: 'Renseignez son nom et ses coordonnées directement ici, comme sur le document final.',
       },
       {
         anchorId: 'manual-table',
+        mood: 'determination',
         title: 'Le tableau',
         body: 'Chaque case se modifie en cliquant dessus. Redimensionnez une colonne ou une ligne en faisant glisser son bord.',
       },
       {
         anchorId: 'manual-add-row',
         advanceOn: 'click',
+        mood: 'complicite',
         title: 'Ajouter une ligne',
         body: 'Un clic ajoute une nouvelle ligne au tableau ; la croix à gauche de chaque ligne la supprime.',
       },
       {
         anchorId: 'manual-add-column',
         advanceOn: 'click',
+        mood: 'doute',
         title: 'Ajouter une colonne',
         body: 'Besoin d’une information en plus (référence chantier, remise…) ? Ajoutez votre propre colonne ici.',
       },
       {
         anchorId: 'manual-format',
         advanceOn: 'click',
+        mood: 'emerveillement',
         title: 'Mettre en forme',
         body: 'Un clic aligne et formate proprement les nombres et le texte du tableau.',
       },
       {
         anchorId: 'manual-total',
+        mood: 'soulagement',
         title: 'Le total, en direct',
         body: 'Le montant total se met à jour automatiquement au fur et à mesure de la saisie.',
       },
       {
         anchorId: 'manual-preview',
         advanceOn: 'click',
+        mood: 'reflexion',
         title: 'Prévisualisez à tout moment',
         body: "Consultez l'aperçu PDF de la facture avant même de l'enregistrer.",
       },
       {
+        mood: 'enthousiasme',
         title: 'Vous êtes prêt !',
         body: 'Vous savez tout pour créer une facture en mode manuel. Bon travail !',
       },
@@ -391,18 +444,21 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
     id: 'catalog',
     steps: [
       {
+        mood: 'salut',
         title: 'Votre catalogue',
         body: 'Enregistrez vos produits et prestations pour ne plus jamais ressaisir un prix.',
       },
       {
         showIf: 'noProducts',
         anchorId: 'catalog-new-product',
+        mood: 'determination',
         title: 'Créez votre premier produit',
         body: 'Cliquez ici : un nom, une unité et un prix suffisent pour commencer.',
       },
       {
         anchorId: 'catalog-search',
         advanceOn: 'input',
+        mood: 'reflexion',
         title: 'Recherchez',
         body: 'Retrouvez rapidement un produit déjà enregistré.',
       },
@@ -410,6 +466,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'produit-new-reminder',
         anchorId: 'catalog-new-product',
         next: 'prestation-cta',
+        mood: 'complicite',
         title: 'Ajoutez un produit',
         body: 'Créez un produit pour l’ajouter facilement à vos prochaines factures.',
       },
@@ -421,6 +478,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'produit-form-hint',
         route: '/produits/nouveau',
         anchorId: 'catalog-folder-picker',
+        mood: 'soulagement',
         title: 'Le strict minimum',
         body: 'Un nom, une unité et un prix suffisent. Vous pourrez enrichir la fiche plus tard — notamment via « Paramètres avancés » ci-dessous, qui permet de ranger ce produit dans un ou plusieurs dossiers si vous travaillez plusieurs corps de métier.',
       },
@@ -430,6 +488,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'hasProducts',
         celebrate: true,
         next: 'prestation-cta',
+        mood: 'joie',
         title: '🎉 Premier produit enregistré !',
         body: 'Il est maintenant dans votre catalogue, prêt à être ajouté en un clic sur vos prochaines factures.',
       },
@@ -438,6 +497,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'noServices',
         route: '/prestations',
         anchorId: 'catalog-new-service',
+        mood: 'determination',
         title: 'Créez votre première prestation',
         body: 'Cliquez ici : un nom et un prix (fixe ou en pourcentage) suffisent pour commencer.',
       },
@@ -445,6 +505,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         anchorId: 'prestations-search',
         advanceOn: 'input',
         route: '/prestations',
+        mood: 'reflexion',
         title: 'Recherchez',
         body: 'Retrouvez rapidement une prestation déjà enregistrée.',
       },
@@ -452,6 +513,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'prestation-new-reminder',
         anchorId: 'catalog-new-service',
         next: 'remise-cta',
+        mood: 'emerveillement',
         title: 'Ajoutez une prestation',
         body: 'La main-d’œuvre et les autres prestations se gèrent ici, de la même façon. Essayez par exemple de créer « Marge 30% » en mode Pourcentage : elle s’appliquera ensuite automatiquement sur chaque facture, sans jamais recalculer votre marge à la main.',
       },
@@ -459,6 +521,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'prestation-form-hint',
         route: '/prestations/nouvelle',
         anchorId: 'catalog-folder-picker',
+        mood: 'doute',
         title: 'FIXE ou POURCENTAGE, à vous de choisir',
         body: 'Le calcul se fait pour vous ensuite, à chaque facture, de la même façon pour tous vos clients. Et comme pour un produit, « Paramètres avancés » ci-dessous permet de ranger cette prestation dans un ou plusieurs dossiers.',
       },
@@ -468,6 +531,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'hasServices',
         celebrate: true,
         next: 'remise-cta',
+        mood: 'enthousiasme',
         title: '🎉 Première prestation enregistrée !',
         body: 'Main-d’œuvre, forfait, déplacement… elle est maintenant réutilisable en un clic, avec un calcul automatique et identique pour chaque client.',
       },
@@ -481,6 +545,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'noDiscounts',
         route: '/remises',
         anchorId: 'catalog-new-discount',
+        mood: 'complicite',
         title: 'Créez votre première remise',
         body: 'Remise fidélité, promotion ponctuelle… un nom et un montant (fixe ou en pourcentage) suffisent pour commencer.',
       },
@@ -488,6 +553,7 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         anchorId: 'discounts-search',
         advanceOn: 'input',
         route: '/remises',
+        mood: 'reflexion',
         title: 'Recherchez',
         body: 'Retrouvez rapidement une remise déjà enregistrée.',
       },
@@ -495,12 +561,14 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'remise-new-reminder',
         anchorId: 'catalog-new-discount',
         next: 'catalog-done',
+        mood: 'soulagement',
         title: 'Ajoutez une remise',
         body: 'Une remise créée ici reste disponible sur toutes vos prochaines factures et vos prochains devis, sans jamais recalculer le montant à la main.',
       },
       {
         id: 'remise-form-hint',
         route: '/remises/nouvelle',
+        mood: 'perplexite',
         title: 'Fixe ou en pourcentage, à vous de choisir',
         body: 'Le montant retiré se calcule ensuite tout seul sur chaque document où vous l’appliquez.',
       },
@@ -510,11 +578,13 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'hasDiscounts',
         celebrate: true,
         next: 'catalog-done',
+        mood: 'fierte',
         title: '🎉 Première remise enregistrée !',
         body: 'Elle est maintenant prête à être appliquée en un clic sur vos prochains devis et factures.',
       },
       {
         id: 'catalog-done',
+        mood: 'enthousiasme',
         title: 'Catalogue prêt !',
         body: 'Produits, prestations, remises : chacun est directement réutilisable sur vos prochains devis et factures, sans ressaisie. Et si vous travaillez plusieurs corps de métier, pensez aux dossiers dès maintenant (« Mes dossiers ») — plus votre catalogue grandit, plus ranger tôt vous fera gagner du temps plus tard.',
       },
@@ -524,18 +594,21 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
     id: 'customers',
     steps: [
       {
+        mood: 'salut',
         title: 'Vos clients',
         body: 'Enregistrez vos clients pour ne plus jamais ressaisir leurs coordonnées.',
       },
       {
         showIf: 'noCustomers',
         anchorId: 'customers-new',
+        mood: 'complicite',
         title: 'Créez votre premier client',
         body: 'Cliquez ici : un nom suffit pour commencer, le reste est facultatif.',
       },
       {
         anchorId: 'customers-search',
         advanceOn: 'input',
+        mood: 'reflexion',
         title: 'Recherchez',
         body: 'Retrouvez rapidement un client déjà enregistré.',
       },
@@ -543,17 +616,20 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         id: 'customer-new-reminder',
         anchorId: 'customers-new',
         next: 'customers-done',
+        mood: 'determination',
         title: 'Ajoutez un client',
         body: 'Créez une fiche client en quelques secondes.',
       },
       {
         id: 'customer-form-hint',
         route: '/clients/nouveau',
+        mood: 'soulagement',
         title: 'Le strict minimum',
         body: 'Un nom suffit pour enregistrer ce client. Vous pourrez compléter ses coordonnées plus tard.',
       },
       {
         anchorId: 'customer-professional-checkbox',
+        mood: 'doute',
         title: 'Un client professionnel ?',
         body: 'Cochez cette case si ce client achète pour son entreprise, pas à titre personnel — cela révèle sa raison sociale et son SIRET, et ajuste automatiquement certaines mentions légales sur ses futures factures.',
       },
@@ -563,11 +639,13 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
         showIf: 'hasCustomers',
         celebrate: true,
         next: 'customers-done',
+        mood: 'joie',
         title: '🎉 Premier client enregistré !',
         body: 'Il est maintenant dans votre répertoire, prêt à être sélectionné en un clic sur votre prochaine facture.',
       },
       {
         id: 'customers-done',
+        mood: 'fierte',
         title: 'Parfait !',
         body: 'Vos clients sont maintenant à portée de clic : ils apparaissent directement dans le sélecteur au démarrage de chaque nouveau devis ou facture, sans jamais ressaisir leurs coordonnées. Plus votre répertoire grandit, plus une fiche bien remplie (notes, historique) vous fera gagner du temps au prochain chantier.',
       },
@@ -595,47 +673,56 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
     id: 'stats-reports',
     steps: [
       {
+        mood: 'salut',
         title: 'Vue d’ensemble et rapports, réunis',
         body: 'Cette page réunit vos statistiques d’activité et vos rapports trimestriels pour l’URSSAF, auparavant séparés en deux onglets.',
       },
       {
         route: '/statistiques',
         anchorId: 'stats-kpis',
+        mood: 'surprise',
         title: 'Votre activité en un coup d’œil',
         body: 'Ces chiffres portent sur les 12 derniers mois : factures encaissées, panier moyen, et ce qu’il reste à encaisser.',
       },
       {
         anchorId: 'stats-chart',
+        mood: 'fierte',
         title: 'Votre chiffre d’affaires, mois par mois',
         body: 'Visualisez l’évolution de votre encaissé HT sur l’année écoulée.',
       },
       {
         anchorId: 'stats-tab-rapport',
+        mood: 'determination',
         title: 'Passez à vos déclarations',
         body: 'Cliquez ici pour générer le rapport à transmettre pour votre trimestre (ou votre mois, selon votre régime).',
       },
       {
         route: '/statistiques?vue=rapport',
         anchorId: 'rapport-period',
+        mood: 'concentration',
         title: 'Choisissez la période',
         body: 'Trimestre ou mois selon votre régime de déclaration, ou une période personnalisée.',
       },
       {
         anchorId: 'rapport-plafond',
+        mood: 'inquietude',
         title: 'Le plafond micro-entrepreneur, à titre indicatif',
         body: 'Ce suivi est une aide au pilotage, pas un document officiel : seul votre espace urssaf.fr fait foi pour votre chiffre d’affaires réellement déclaré.',
       },
       {
         anchorId: 'rapport-charges',
+        mood: 'embarras',
         title: 'Une estimation, pas un calcul officiel',
         body: 'Ces cotisations (et cet éventuel versement libératoire) sont estimées à partir de vos factures encaissées. Le montant exact à payer reste celui calculé par l’URSSAF, ou par votre expert-comptable si vous n’êtes pas micro-entrepreneur.',
       },
       {
         anchorId: 'rapport-export',
+        mood: 'soulagement',
         title: 'Vos justificatifs, prêts à transmettre',
         body: 'Le PDF et le CSV reprennent le détail de la période — pratiques à joindre à votre déclaration ou à transmettre à votre comptable. Ils ne remplacent pas la déclaration elle-même, à faire sur urssaf.fr.',
       },
       {
+        mood: 'joie',
         title: 'Vous savez tout !',
         body: 'Revenez ici quand vous le souhaitez pour suivre votre activité ou préparer votre prochaine déclaration.',
       },

@@ -464,6 +464,8 @@ absolutely-positioned element, one `transform: translateX` transition.
 
 ## `pageSlideTransition` — directional native page transitions (2026-08-31)
 
+> Superseded on 2027-01-01 by `pageUnfold` on every platform, see [design-system.md](../design-system.md#motion). Kept for history.
+
 ### Objective
 
 Every routed page currently gets the same plain fade-up
