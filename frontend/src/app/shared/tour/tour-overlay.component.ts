@@ -166,6 +166,14 @@ export class TourOverlayComponent {
       this.moveFocusIntoCard();
     });
 
+    // Fetches the tour's pictures as soon as it opens, so the character never
+    // blinks out while the next step's expression loads.
+    effect(() => {
+      for (const mood of new Set(this.tourService.steps().map((step) => step.mood))) {
+        new Image().src = `/mascotte/${mood}.webp`;
+      }
+    });
+
     // Set up once the popover card first mounts (this effect only ever runs
     // again if the card were destroyed and recreated, which it isn't — see
     // popoverCard's own comment) — real border-box measurements (via

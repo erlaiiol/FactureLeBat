@@ -106,6 +106,15 @@ Work Sans (400/700) for body and UI text; **Zilla Slab (600) reserved for headin
 
 If a new screen is being designed and it's unclear which identity applies, default to "Terre douce" — "Atelier sobre" is the exception, not a second theme to reach for casually.
 
+### The mascot
+
+The guided tour and its opt-in modal are hosted by a small character. Every step in `tour-definitions.ts` has a required `mood`, which picks `frontend/public/mascotte/<mood>.webp`.
+
+- **Size:** 96px tall, in the card's header row beside the title, cut at the waist so it leans on the progress bar. It never sits over the page or the body text, and it's hidden when the viewport is 540px high or less.
+- **Choosing a mood:** match what the step asks of the user (a choice: `perplexite`; something to fill in carefully: `concentration`; a finished tour: `fierte`, `enthousiasme`). `fatigue`, `frustration` and `tristesse` exist in the sources but aren't exported: a tutorial shouldn't look discouraged.
+- **Decorative only:** `alt=""`, so the text must make sense without it.
+- **Regenerating:** `node scripts/build-mascot.cjs` from `frontend/`, which reads the originals in `docs/mascotte/`.
+
 ## Motion
 
 Motion exists to confirm a real action, never as decoration. Four duration bands cover almost everything — the two original bands stay reserved for small, frequent feedback; the two added for the UI/UX polish pass ([front/](front/README.md)) are deliberately slower, reserved for moments meant to be *felt*, not just registered:

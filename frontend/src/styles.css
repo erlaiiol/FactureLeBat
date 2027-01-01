@@ -1178,3 +1178,11 @@ body {
     translate: 0 1px;
   }
 }
+
+/* The guide's character gives way first when the screen gets short (landscape
+   phone, on-screen keyboard): the instructions matter more. */
+@media (max-height: 540px) {
+  .tour-mascot {
+    display: none;
+  }
+}

@@ -28,3 +28,6 @@ backend/generated/
 
 # Local Postgres dumps produced by infra/backup.sh — never commit real data
 infra/backups/
+
+# Archives (the unpacked files are what gets versioned)
+*.zip
