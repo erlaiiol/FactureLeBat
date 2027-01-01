@@ -31,3 +31,6 @@ infra/backups/
 
 # Archives (the unpacked files are what gets versioned)
 *.zip
+
+# Mascot animation frames (~100 MB), for the marketing team — not app sources
+docs/mascotte/animation/

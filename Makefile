@@ -203,7 +203,7 @@ android: mobile-build
 #
 # Play Console rejects re-uploading a versionCode it's already seen, and
 # every android-bundle run is meant to be uploaded — so this bumps
-# defaultConfig.versionCode/versionName in frontend/android/app/build.gradle
+# defaultConfig.versionCode (not versionName) in frontend/android/app/build.gradle
 # itself first (frontend/scripts/bump-android-version.sh) rather than
 # leaving that as a manual step to remember. That's a real edit to a
 # committed file — `git status` will show it after this runs; commit it as
